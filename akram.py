@@ -1,0 +1,1441 @@
+"""
+LinAlg Studio — Interactive Linear Algebra Web Application
+Built with Python, Streamlit, NumPy, Plotly, and Pillow.
+
+Team:
+- Enjel Monalisa Liberti   (SID: 004202500090)
+- Muhammad Akram Mansur    (SID: 004202500140)
+- Tongam Partahi Simamora  (SID: 004202500043)
+"""
+from __future__ import annotations
+
+import base64
+import io
+import math
+from pathlib import Path
+
+import numpy as np
+import plotly.graph_objects as go
+import streamlit as st
+from PIL import Image, ImageDraw, ImageOps
+
+st.set_page_config(
+    page_title="LinAlg Studio | Linear Algebra App",
+    page_icon="🧭",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+ROOT_DIR = Path(__file__).resolve().parent
+
+# Cohesive Sage & Apricot Pastel Palette
+SAGE = "#2f6f5e"
+CORAL = "#c96b4b"
+TEAL = "#2d8c9e"
+AMBER = "#d4912a"
+PLUM = "#7c5878"
+SLATE = "#7a8983"
+EPS = 1e-9
+
+VIEW_HOME = "Home & Team"
+VIEW_VECTORS = "Vector Lab"
+VIEW_TRANSFORMS = "Matrix Transform Studio"
+NAV_VIEWS = [VIEW_HOME, VIEW_VECTORS, VIEW_TRANSFORMS]
+
+TEAM_ROSTER = [
+    {
+        "full_name": "Enjel Monalisa Liberti",
+        "sid": "004202500090",
+        "tag": "Member 01",
+        "monogram": "EL",
+        "frame_color": "#b9dcd0",  # pastel sage
+        "tint_bg": "#edf7f3",
+        "ink": "#25574a",
+        "candidates": [
+            "member1.jpg",
+            "member1.jpeg",
+            "member1.png",
+            "member1.webp",
+            "member1.jpg.jpeg",
+            "enjel.jpg",
+            "enjel.jpeg",
+            "enjel.png",
+            "enjel.webp",
+        ],
+    },
+    {
+        "full_name": "Muhammad Akram Mansur",
+        "sid": "004202500140",
+        "tag": "Member 02",
+        "monogram": "MM",
+        "frame_color": "#f1c7b6",  # pastel apricot
+        "tint_bg": "#fdf2ed",
+        "ink": "#8b452e",
+        "candidates": [
+            "member2.jpg",
+            "member2.jpeg",
+            "member2.png",
+            "member2.webp",
+            "member2.jpg.jpeg",
+            "akram.jpg",
+            "akram.jpeg",
+            "akram.png",
+            "akram.webp",
+        ],
+    },
+    {
+        "full_name": "Tongam Partahi Simamora",
+        "sid": "004202500043",
+        "tag": "Member 03",
+        "monogram": "TS",
+        "frame_color": "#f1dfb4",  # pastel buttercream
+        "tint_bg": "#fdf8ea",
+        "ink": "#73581d",
+        "candidates": [
+            "member3.jpg",
+            "member3.jpeg",
+            "member3.png",
+            "member3.webp",
+            "member3.jpg.jpeg",
+            "tongam.jpg",
+            "tongam.jpeg",
+            "tongam.png",
+            "tongam.webp",
+        ],
+    },
+]
+
+
+# =====================================================================
+# Theme Styling (Warm Ivory, Sage & Soft Apricot)
+# =====================================================================
+def inject_studio_theme() -> None:
+    st.markdown(
+        """
+<style>
+.stApp {
+    background: linear-gradient(155deg, #f9f7f1 0%, #f1f7f4 48%, #fbf3ed 100%);
+    color: #21302b;
+}
+[data-testid="stHeader"] {
+    background: transparent;
+}
+[data-testid="collapsedControl"] {
+    display: none;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label,
+[data-testid="stMarkdownContainer"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] {
+    color: #21302b;
+}
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+    max-width: 1200px;
+}
+.studio-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1.5px solid #d5e0da;
+}
+.studio-brand {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #1f332c;
+    letter-spacing: -0.3px;
+}
+.studio-subbrand {
+    font-size: 0.82rem;
+    color: #5b6e66;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.hero-panel {
+    background: linear-gradient(135deg, #e5f3ec 0%, #f8f5ec 55%, #fae8df 100%);
+    border: 1.5px solid #d0dfd7;
+    border-radius: 24px;
+    padding: 36px 34px;
+    box-shadow: 0 10px 26px rgba(47, 111, 94, 0.08);
+    height: 100%;
+}
+.eyebrow-chip {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.85);
+    color: #2f6f5e;
+    border: 1px solid #c3d9cf;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    margin-bottom: 14px;
+}
+.hero-heading {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #1f302a;
+    line-height: 1.18;
+    margin: 0 0 14px 0;
+}
+.hero-copy {
+    font-size: 1rem;
+    color: #485b54;
+    line-height: 1.65;
+    margin: 0;
+}
+.snapshot-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid #dce5df;
+    border-radius: 24px;
+    padding: 26px 26px 22px 26px;
+    box-shadow: 0 10px 24px rgba(47, 111, 94, 0.07);
+    height: 100%;
+}
+.snapshot-heading {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    font-weight: 700;
+    color: #6a7d75;
+    margin-bottom: 14px;
+}
+.snapshot-item {
+    background: #f5f9f7;
+    border-left: 4px solid #2f6f5e;
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 11px;
+}
+.snapshot-item.alt {
+    background: #fcf4f0;
+    border-left-color: #c96b4b;
+}
+.snapshot-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #21302b;
+    margin-bottom: 2px;
+}
+.snapshot-desc {
+    font-size: 0.86rem;
+    color: #54665f;
+    margin: 0;
+    line-height: 1.45;
+}
+.stat-strip {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+.stat-pill {
+    flex: 1;
+    background: #fbf8ef;
+    border: 1px solid #e6dec4;
+    border-radius: 12px;
+    padding: 9px 8px;
+    text-align: center;
+}
+.stat-num {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #2c4139;
+}
+.stat-lbl {
+    font-size: 0.72rem;
+    color: #6c7973;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.section-bar {
+    font-size: 1.28rem;
+    font-weight: 750;
+    color: #1f302a;
+    margin: 28px 0 14px 0;
+    padding-left: 12px;
+    border-left: 4px solid #2f6f5e;
+}
+.team-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid #dbe4df;
+    border-radius: 22px;
+    padding: 18px 18px 20px 18px;
+    box-shadow: 0 8px 22px rgba(33, 48, 43, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 12px;
+}
+.team-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(33, 48, 43, 0.11);
+}
+.portrait-mat {
+    border-radius: 16px;
+    padding: 8px;
+    margin-bottom: 14px;
+}
+.portrait-img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    object-position: center 22%;
+    border-radius: 11px;
+    border: 3px solid #ffffff;
+    display: block;
+}
+.portrait-fallback {
+    width: 100%;
+    height: 220px;
+    border-radius: 11px;
+    border: 3px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.1rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+.member-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 11px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+.member-fullname {
+    font-size: 1.12rem;
+    font-weight: 750;
+    color: #1f302a;
+    line-height: 1.3;
+    margin: 0 0 4px 0;
+}
+.member-sid {
+    font-size: 0.88rem;
+    color: #5b6e66;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    margin: 0;
+}
+.panel-box {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid #dbe4df;
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+}
+.status-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-top: 6px;
+}
+.footer-note {
+    text-align: center;
+    color: #6b7d75;
+    font-size: 0.82rem;
+    padding-top: 18px;
+    margin-top: 28px;
+    border-top: 1px solid #d9e2dd;
+}
+.stButton > button {
+    border-radius: 12px !important;
+    font-weight: 650 !important;
+    padding: 0.45rem 1.05rem !important;
+    border: 1.5px solid #c9dad2 !important;
+    background: #ffffff !important;
+    color: #21302b !important;
+    transition: all 0.18s ease !important;
+}
+.stButton > button:hover {
+    background: #edf5f1 !important;
+    border-color: #2f6f5e !important;
+    color: #1e4b3f !important;
+}
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, #2f6f5e 0%, #3d8572 100%) !important;
+    border-color: #2f6f5e !important;
+    color: #ffffff !important;
+}
+.stButton > button[kind="primary"]:hover,
+.stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(135deg, #275d4f 0%, #337361 100%) !important;
+    border-color: #275d4f !important;
+    color: #ffffff !important;
+}
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def switch_view(target: str) -> None:
+    st.session_state["active_view"] = target
+
+
+def render_top_nav() -> str:
+    st.markdown(
+        '<div class="studio-topbar">'
+        '<div class="studio-brand">🧭 LinAlg Studio</div>'
+        '<div class="studio-subbrand">Linear Algebra Final Project</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    active = st.session_state["active_view"]
+    nav_cols = st.columns([1, 1, 1.15, 2.2])
+    icons = {VIEW_HOME: "🏠", VIEW_VECTORS: "↗️", VIEW_TRANSFORMS: "🎨"}
+    for idx, view_name in enumerate(NAV_VIEWS):
+        is_current = active == view_name
+        with nav_cols[idx]:
+            st.button(
+                f"{icons[view_name]} {view_name}",
+                key=f"nav_btn_{idx}",
+                type="primary" if is_current else "secondary",
+                on_click=switch_view,
+                args=(view_name,),
+            )
+    st.markdown('<div style="height:10px;"></div>', unsafe_allow_html=True)
+    return st.session_state["active_view"]
+
+
+# =====================================================================
+# Shared Utilities: Photos & LaTeX Formatting
+# =====================================================================
+def load_member_photo_b64(
+    candidates: list[str], target_size: tuple[int, int] = (400, 460)
+) -> str | None:
+    """Locate a member's photo file safely and return a cropped JPEG base64 URI payload."""
+    if not ROOT_DIR.exists():
+        return None
+    directory_map = {p.name.lower(): p for p in ROOT_DIR.iterdir() if p.is_file()}
+    for name in candidates:
+        file_path = directory_map.get(name.lower())
+        if file_path is None:
+            continue
+        try:
+            with Image.open(file_path) as raw:
+                rgba = ImageOps.exif_transpose(raw).convert("RGBA")
+                backdrop = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+                backdrop.alpha_composite(rgba)
+                fitted = ImageOps.fit(
+                    backdrop.convert("RGB"),
+                    target_size,
+                    method=Image.Resampling.LANCZOS,
+                    centering=(0.5, 0.22),
+                )
+            stream = io.BytesIO()
+            fitted.save(stream, format="JPEG", quality=90)
+            return base64.b64encode(stream.getvalue()).decode("ascii")
+        except Exception:
+            continue
+    return None
+
+
+def fmt_scalar(value: float) -> str:
+    val = float(value)
+    if abs(val) < 1e-12:
+        val = 0.0
+    return f"{val:.4g}"
+
+
+def fmt_vec_latex(vec: np.ndarray) -> str:
+    entries = r"\\".join(fmt_scalar(c) for c in vec)
+    return r"\begin{bmatrix}" + entries + r"\end{bmatrix}"
+
+
+def fmt_mat_latex(mat: np.ndarray) -> str:
+    rows = [" & ".join(fmt_scalar(c) for c in row) for row in mat]
+    return r"\begin{bmatrix}" + r"\\".join(rows) + r"\end{bmatrix}"
+
+
+# =====================================================================
+# Shared Plotting Engine (Plotly 2D & 3D)
+# =====================================================================
+def make_vector_trace(
+    label: str, tip, color: str, tail=None, dash: str = "solid", width: int = 3
+) -> dict:
+    tip_arr = np.asarray(tip, dtype=float)
+    tail_arr = np.zeros_like(tip_arr) if tail is None else np.asarray(tail, dtype=float)
+    return dict(
+        label=label, tail=tail_arr, tip=tip_arr, color=color, dash=dash, width=width
+    )
+
+
+def hex_to_rgba(hex_color: str, alpha: float) -> str:
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r},{g},{b},{alpha})"
+
+
+def compute_axis_bound(vectors, polygons, arcs) -> float:
+    coords = []
+    for vec in vectors:
+        coords.extend([vec["tail"], vec["tip"]])
+    for poly_pts, _, _ in polygons:
+        coords.extend(list(poly_pts))
+    for arc_pts, _, _, _ in arcs:
+        coords.extend(list(arc_pts))
+    peak = max((float(np.max(np.abs(pt))) for pt in coords), default=1.0)
+    return max(peak, 1.5) * 1.25
+
+
+def sample_angle_arc(u: np.ndarray, v: np.ndarray, radius: float, steps: int = 44):
+    nu, nv = np.linalg.norm(u), np.linalg.norm(v)
+    if nu < EPS or nv < EPS:
+        return None
+    eu, ev = u / nu, v / nv
+    theta = math.acos(float(np.clip(eu @ ev, -1.0, 1.0)))
+    if theta < 1e-6 or abs(theta - math.pi) < 1e-6:
+        return None
+    pts = [
+        (math.sin((1 - s) * theta) * eu + math.sin(s * theta) * ev) / math.sin(theta)
+        for s in np.linspace(0, 1, steps)
+    ]
+    return radius * np.array(pts)
+
+
+def build_2d_figure(vectors, polygons=(), arcs=()) -> go.Figure:
+    bound = compute_axis_bound(vectors, polygons, arcs)
+    fig = go.Figure()
+    for pts, label, color in polygons:
+        closed = np.vstack([pts, pts[:1]])
+        fig.add_trace(
+            go.Scatter(
+                x=closed[:, 0],
+                y=closed[:, 1],
+                mode="lines",
+                fill="toself",
+                fillcolor=hex_to_rgba(color, 0.16),
+                line=dict(color=color, width=1.4, dash="dot"),
+                name=label,
+                hoverinfo="skip",
+            )
+        )
+    for pts, label, color, dash in arcs:
+        fig.add_trace(
+            go.Scatter(
+                x=pts[:, 0],
+                y=pts[:, 1],
+                mode="lines",
+                line=dict(color=color, width=2.2, dash=dash),
+                name=label,
+                hoverinfo="skip",
+            )
+        )
+    for vec in vectors:
+        tail, tip = vec["tail"], vec["tip"]
+        fig.add_trace(
+            go.Scatter(
+                x=[tail[0], tip[0]],
+                y=[tail[1], tip[1]],
+                mode="lines",
+                line=dict(color=vec["color"], width=vec["width"], dash=vec["dash"]),
+                name=vec["label"],
+                hovertemplate=(
+                    f"{vec['label']}<br>({tip[0]:.3g}, {tip[1]:.3g})<extra></extra>"
+                ),
+            )
+        )
+        if np.linalg.norm(tip - tail) > EPS:
+            fig.add_annotation(
+                x=tip[0],
+                y=tip[1],
+                ax=tail[0],
+                ay=tail[1],
+                xref="x",
+                yref="y",
+                axref="x",
+                ayref="y",
+                text="",
+                showarrow=True,
+                arrowhead=3,
+                arrowsize=1.25,
+                arrowwidth=max(vec["width"] - 0.5, 1.8),
+                arrowcolor=vec["color"],
+            )
+    fig.update_layout(
+        height=500,
+        margin=dict(l=12, r=12, t=12, b=16),
+        plot_bgcolor="#fcfbf7",
+        paper_bgcolor="#fcfbf7",
+        font=dict(color="#21302b"),
+        xaxis=dict(
+            range=[-bound, bound],
+            title="x",
+            gridcolor="#e3ebe6",
+            zeroline=True,
+            zerolinecolor="#536860",
+            zerolinewidth=1.5,
+        ),
+        yaxis=dict(
+            range=[-bound, bound],
+            title="y",
+            gridcolor="#e3ebe6",
+            scaleanchor="x",
+            scaleratio=1,
+            zeroline=True,
+            zerolinecolor="#536860",
+            zerolinewidth=1.5,
+        ),
+        legend=dict(orientation="h", yanchor="top", y=-0.12, x=0),
+    )
+    return fig
+
+
+def build_3d_figure(vectors, polygons=(), arcs=()) -> go.Figure:
+    bound = compute_axis_bound(vectors, polygons, arcs)
+    fig = go.Figure()
+    for pts, label, color in polygons:
+        count = len(pts)
+        fig.add_trace(
+            go.Mesh3d(
+                x=pts[:, 0],
+                y=pts[:, 1],
+                z=pts[:, 2],
+                i=[0] * (count - 2),
+                j=list(range(1, count - 1)),
+                k=list(range(2, count)),
+                color=color,
+                opacity=0.22,
+                name=label,
+                showlegend=True,
+                hoverinfo="skip",
+            )
+        )
+        closed = np.vstack([pts, pts[:1]])
+        fig.add_trace(
+            go.Scatter3d(
+                x=closed[:, 0],
+                y=closed[:, 1],
+                z=closed[:, 2],
+                mode="lines",
+                line=dict(color=color, width=2, dash="dot"),
+                showlegend=False,
+                hoverinfo="skip",
+            )
+        )
+    for pts, label, color, dash in arcs:
+        fig.add_trace(
+            go.Scatter3d(
+                x=pts[:, 0],
+                y=pts[:, 1],
+                z=pts[:, 2],
+                mode="lines",
+                line=dict(color=color, width=4, dash=dash),
+                name=label,
+                hoverinfo="skip",
+            )
+        )
+    for vec in vectors:
+        tail, tip = vec["tail"], vec["tip"]
+        fig.add_trace(
+            go.Scatter3d(
+                x=[tail[0], tip[0]],
+                y=[tail[1], tip[1]],
+                z=[tail[2], tip[2]],
+                mode="lines",
+                line=dict(
+                    color=vec["color"], width=max(vec["width"] + 3, 5), dash=vec["dash"]
+                ),
+                name=vec["label"],
+                hovertemplate=(
+                    f"{vec['label']}<br>({tip[0]:.3g}, {tip[1]:.3g}, {tip[2]:.3g})"
+                    "<extra></extra>"
+                ),
+            )
+        )
+        delta = tip - tail
+        length = np.linalg.norm(delta)
+        if length > EPS:
+            unit = delta / length
+            fig.add_trace(
+                go.Cone(
+                    x=[tip[0]],
+                    y=[tip[1]],
+                    z=[tip[2]],
+                    u=[unit[0]],
+                    v=[unit[1]],
+                    w=[unit[2]],
+                    anchor="tip",
+                    sizemode="absolute",
+                    sizeref=bound * 0.11,
+                    showscale=False,
+                    colorscale=[[0, vec["color"]], [1, vec["color"]]],
+                    showlegend=False,
+                    hoverinfo="skip",
+                )
+            )
+    axis_cfg = dict(
+        range=[-bound, bound],
+        showbackground=True,
+        backgroundcolor="#f6f9f7",
+        gridcolor="#d5e0da",
+        zerolinecolor="#536860",
+    )
+    fig.update_layout(
+        height=540,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor="#fcfbf7",
+        font=dict(color="#21302b"),
+        scene=dict(
+            xaxis=dict(title="x", **axis_cfg),
+            yaxis=dict(title="y", **axis_cfg),
+            zaxis=dict(title="z", **axis_cfg),
+            aspectmode="cube",
+        ),
+        legend=dict(orientation="h", yanchor="top", y=-0.02, x=0),
+    )
+    return fig
+
+
+# =====================================================================
+# VIEW 1: Home & Team Overview
+# =====================================================================
+def render_home_view() -> None:
+    hero_col, snap_col = st.columns([1.32, 1], gap="large")
+    with hero_col:
+        st.markdown(
+            '<div class="hero-panel">'
+            '<div class="eyebrow-chip">Final Project • Python & Streamlit</div>'
+            '<div class="hero-heading">Explore Vectors & Matrix Transformations Visually</div>'
+            '<p class="hero-copy">'
+            'LinAlg Studio turns core Linear Algebra concepts into an interactive '
+            'sandbox. Compute step-by-step vector operations in 2D and 3D space, '
+            'or deform any uploaded image using 3×3 homogeneous transformation matrices '
+            'with real-time determinants and inverse verification.'
+            '</p>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div style="height:10px;"></div>', unsafe_allow_html=True)
+        btn_a, btn_b, _ = st.columns([1, 1.15, 0.85])
+        with btn_a:
+            st.button(
+                "↗️ Open Vector Lab",
+                type="primary",
+                on_click=switch_view,
+                args=(VIEW_VECTORS,),
+                key="hero_vec_btn",
+            )
+        with btn_b:
+            st.button(
+                "🎨 Open Matrix Studio",
+                on_click=switch_view,
+                args=(VIEW_TRANSFORMS,),
+                key="hero_mat_btn",
+            )
+
+    with snap_col:
+        st.markdown(
+            '<div class="snapshot-card">'
+            '<div class="snapshot-heading">Inside This Workspace</div>'
+            '<div class="snapshot-item">'
+            '<div class="snapshot-title">↗️ Vector Lab (2D & 3D)</div>'
+            '<p class="snapshot-desc">Addition, subtraction, scalar scaling, dot & cross product, magnitude, angle, and orthogonal projection with basis toggles.</p>'
+            '</div>'
+            '<div class="snapshot-item alt">'
+            '<div class="snapshot-title">🎨 Matrix Transform Studio</div>'
+            '<p class="snapshot-desc">Rotation, scaling, reflection, shearing, and translation with symbolic & numeric matrices, inverse M⁻¹, and PNG/JPEG export.</p>'
+            '</div>'
+            '<div class="stat-strip">'
+            '<div class="stat-pill"><div class="stat-num">8</div><div class="stat-lbl">Vector Ops</div></div>'
+            '<div class="stat-pill"><div class="stat-num">5</div><div class="stat-lbl">Matrix Warps</div></div>'
+            '<div class="stat-pill"><div class="stat-num">3</div><div class="stat-lbl">Members</div></div>'
+            '</div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+
+    st.markdown('<div class="section-bar">Meet the Project Team</div>', unsafe_allow_html=True)
+    cols = st.columns(3, gap="medium")
+    for col, member in zip(cols, TEAM_ROSTER):
+        photo_b64 = load_member_photo_b64(member["candidates"])
+        if photo_b64:
+            portrait_html = (
+                f'<div class="portrait-mat" style="background:{member["frame_color"]};">'
+                f'<img src="data:image/jpeg;base64,{photo_b64}" alt="{member["full_name"]}" class="portrait-img"/>'
+                f'</div>'
+            )
+        else:
+            portrait_html = (
+                f'<div class="portrait-mat" style="background:{member["frame_color"]};">'
+                f'<div class="portrait-fallback" style="background:{member["tint_bg"]};color:{member["ink"]};">'
+                f'{member["monogram"]}'
+                f'</div></div>'
+            )
+        card_html = (
+            f'<div class="team-card" style="border-color:{member["frame_color"]};">'
+            f'{portrait_html}'
+            f'<div class="member-tag" style="background:{member["tint_bg"]};color:{member["ink"]};border:1px solid {member["frame_color"]};">{member["tag"]}</div>'
+            f'<div class="member-fullname">{member["full_name"]}</div>'
+            f'<div class="member-sid">SID: {member["sid"]}</div>'
+            f'</div>'
+        )
+        with col:
+            st.markdown(card_html, unsafe_allow_html=True)
+
+
+# =====================================================================
+# VIEW 2: Vector Lab (2D & 3D Operations)
+# =====================================================================
+OP_ADD = "Addition (u + v)"
+OP_SUB = "Subtraction (u − v)"
+OP_SCALE = "Scalar Scaling (c · u)"
+OP_DOT = "Dot Product (u · v)"
+OP_CROSS = "Cross Product (u × v) — 3D"
+OP_NORM = "Magnitude & Unit Vector (‖u‖)"
+OP_ANGLE = "Angle Between Vectors (θ)"
+OP_PROJ = "Projection (proj_v u)"
+
+VECTOR_OPS = [OP_ADD, OP_SUB, OP_SCALE, OP_DOT, OP_CROSS, OP_NORM, OP_ANGLE, OP_PROJ]
+NEEDS_SECOND_VECTOR = {OP_ADD, OP_SUB, OP_DOT, OP_CROSS, OP_ANGLE, OP_PROJ}
+
+
+def input_vector_row(label: str, dim: int, defaults: list[float]) -> np.ndarray:
+    st.markdown(f"**Vector {label}**")
+    axes = ["x", "y", "z"]
+    cols = st.columns(dim)
+    values = [
+        cols[i].number_input(
+            f"{label}_{axes[i]}",
+            value=float(defaults[i]),
+            step=0.5,
+            key=f"vec_input_{label}_{i}",
+        )
+        for i in range(dim)
+    ]
+    return np.array(values, dtype=float)
+
+
+def render_vector_lab() -> None:
+    st.markdown("### ↗️ Vector Lab")
+    st.caption(
+        "Configure coordinates, toggle standard basis vectors, and inspect exact LaTeX derivations alongside the live plot."
+    )
+
+    ctrl1, ctrl2, ctrl3 = st.columns([2, 1.1, 1.1])
+    with ctrl1:
+        operation = st.selectbox("Select Operation", VECTOR_OPS)
+    two_vecs = operation in NEEDS_SECOND_VECTOR
+
+    with ctrl2:
+        if operation == OP_CROSS:
+            dim = 3
+            st.markdown("**Dimension**")
+            st.caption("Locked to 3D (ℝ³) for cross product.")
+        else:
+            dim_choice = st.radio(
+                "Dimension", ["2D Space", "3D Space"], horizontal=True
+            )
+            dim = 3 if dim_choice == "3D Space" else 2
+    with ctrl3:
+        st.markdown("**Canvas Aids**")
+        show_basis = st.checkbox("Show basis (î, ĵ, k̂)", value=True)
+
+    # Side-by-side vector input bar
+    in_left, in_right = st.columns(2, gap="large")
+    with in_left:
+        u = input_vector_row("u", dim, [3.0, 1.5, 1.0])
+    with in_right:
+        if two_vecs:
+            v = input_vector_row("v", dim, [1.0, 3.5, 2.0])
+            c_val = None
+        elif operation == OP_SCALE:
+            v = None
+            st.markdown("**Scalar Multiplier**")
+            c_val = st.number_input("Scalar c", value=2.0, step=0.5)
+        else:
+            v = None
+            c_val = None
+            st.info("Single-vector operation: adjust components of vector **u** on the left.")
+
+    st.divider()
+
+    # Main Split: Interactive Plot (LEFT) | Analytical Steps (RIGHT)
+    plot_col, calc_col = st.columns([1.42, 1.05], gap="large")
+    vectors: list[dict] = []
+    polygons: list[tuple] = []
+    arcs: list[tuple] = []
+
+    if show_basis:
+        basis_defs = [("î", [1, 0, 0], SLATE), ("ĵ", [0, 1, 0], SLATE)]
+        if dim == 3:
+            basis_defs.append(("k̂", [0, 0, 1], SLATE))
+        for b_label, b_raw, b_col in basis_defs:
+            vectors.append(
+                make_vector_trace(
+                    b_label, b_raw[:dim], b_col, dash="dot", width=2
+                )
+            )
+
+    with calc_col:
+        st.subheader("Step-by-Step Solution")
+        warning_text = None
+
+        if operation == OP_ADD:
+            res = u + v
+            st.latex(
+                r"\mathbf{u}+\mathbf{v}="
+                + fmt_vec_latex(u)
+                + "+"
+                + fmt_vec_latex(v)
+                + "="
+                + fmt_vec_latex(res)
+            )
+            m1, m2 = st.columns(2)
+            m1.metric("‖u + v‖", fmt_scalar(np.linalg.norm(res)))
+            m2.metric("‖u‖ + ‖v‖", fmt_scalar(np.linalg.norm(u) + np.linalg.norm(v)))
+            st.caption(
+                "Parallelogram rule: adding tip-to-tail produces the main diagonal."
+            )
+            vectors.extend(
+                [
+                    make_vector_trace("u", u, SAGE),
+                    make_vector_trace("v", v, CORAL),
+                    make_vector_trace("v (shifted)", v, CORAL, tail=u, dash="dash", width=2),
+                    make_vector_trace("u (shifted)", u, SAGE, tail=v, dash="dash", width=2),
+                    make_vector_trace("u + v", res, TEAL, width=4),
+                ]
+            )
+            polygons.append(
+                (np.array([np.zeros(dim), u, res, v]), "Parallelogram Span", SAGE)
+            )
+
+        elif operation == OP_SUB:
+            res = u - v
+            st.latex(
+                r"\mathbf{u}-\mathbf{v}="
+                + fmt_vec_latex(u)
+                + "-"
+                + fmt_vec_latex(v)
+                + "="
+                + fmt_vec_latex(res)
+            )
+            st.metric("Distance ‖u − v‖", fmt_scalar(np.linalg.norm(res)))
+            st.caption(
+                "Geometrically, u − v points directly from the tip of v to the tip of u."
+            )
+            vectors.extend(
+                [
+                    make_vector_trace("u", u, SAGE),
+                    make_vector_trace("v", v, CORAL),
+                    make_vector_trace("u − v (origin)", res, TEAL, width=4),
+                    make_vector_trace("u − v (v → u)", res, TEAL, tail=v, dash="dash", width=3),
+                ]
+            )
+
+        elif operation == OP_SCALE:
+            res = c_val * u
+            st.latex(
+                r"c\mathbf{u}="
+                + fmt_scalar(c_val)
+                + fmt_vec_latex(u)
+                + "="
+                + fmt_vec_latex(res)
+            )
+            m1, m2 = st.columns(2)
+            m1.metric("‖u‖", fmt_scalar(np.linalg.norm(u)))
+            m2.metric("‖c·u‖", fmt_scalar(np.linalg.norm(res)))
+            if abs(c_val) < EPS:
+                st.caption("Scaling by zero collapses the vector to the origin.")
+            else:
+                direction = "same direction" if c_val > 0 else "reversed direction"
+                stretch = (
+                    "stretched"
+                    if abs(c_val) > 1
+                    else ("compressed" if abs(c_val) < 1 else "unchanged length")
+                )
+                st.caption(
+                    f"Result keeps the {direction} and is {stretch} (scale factor |c| = {fmt_scalar(abs(c_val))})."
+                )
+            vectors.extend(
+                [
+                    make_vector_trace("u", u, SAGE),
+                    make_vector_trace(f"{fmt_scalar(c_val)}·u", res, CORAL, width=4),
+                ]
+            )
+
+        elif operation == OP_DOT:
+            dot_val = float(u @ v)
+            terms = " + ".join(f"({fmt_scalar(a)})({fmt_scalar(b)})" for a, b in zip(u, v))
+            st.latex(r"\mathbf{u}\cdot\mathbf{v}=" + terms + "=" + fmt_scalar(dot_val))
+            st.metric("Scalar Product (u · v)", fmt_scalar(dot_val))
+            if abs(dot_val) < 1e-9:
+                badge_bg, badge_fg, badge_txt = "#e5f3ec", SAGE, "Orthogonal (90°)"
+            elif dot_val > 0:
+                badge_bg, badge_fg, badge_txt = "#eef6f8", TEAL, "Acute Angle (< 90°)"
+            else:
+                badge_bg, badge_fg, badge_txt = "#fdf0ea", CORAL, "Obtuse Angle (> 90°)"
+            st.markdown(
+                f'<span class="status-badge" style="background:{badge_bg};color:{badge_fg};">'
+                f'{badge_txt}</span>',
+                unsafe_allow_html=True,
+            )
+            vectors.extend(
+                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+            )
+            if np.linalg.norm(v) > EPS:
+                proj = (dot_val / float(v @ v)) * v
+                vectors.append(
+                    make_vector_trace("proj_v(u)", proj, PLUM, dash="dash", width=3)
+                )
+                arc_pts = sample_angle_arc(
+                    u, v, 0.32 * min(np.linalg.norm(u), np.linalg.norm(v))
+                )
+                if arc_pts is not None:
+                    arcs.append((arc_pts, "Angle θ", AMBER, "solid"))
+
+        elif operation == OP_CROSS:
+            res = np.cross(u, v)
+            det_rows = [
+                r"\mathbf{i}&\mathbf{j}&\mathbf{k}",
+                " & ".join(fmt_scalar(x) for x in u),
+                " & ".join(fmt_scalar(x) for x in v),
+            ]
+            det_tex = r"\begin{vmatrix}" + r"\\".join(det_rows) + r"\end{vmatrix}"
+            st.latex(r"\mathbf{u}\times\mathbf{v}=" + det_tex + "=" + fmt_vec_latex(res))
+            m1, m2 = st.columns(2)
+            m1.metric("Parallelogram Area ‖u×v‖", fmt_scalar(np.linalg.norm(res)))
+            m2.metric("Check (u×v)·u ; ·v", f"{fmt_scalar(res @ u)} ; {fmt_scalar(res @ v)}")
+            if np.linalg.norm(res) < EPS:
+                st.caption("Zero vector result: u and v are parallel (or one is zero).")
+            else:
+                st.caption(
+                    "Normal vector follows the right-hand rule and is perpendicular to both u and v."
+                )
+            vectors.extend(
+                [
+                    make_vector_trace("u", u, SAGE),
+                    make_vector_trace("v", v, CORAL),
+                    make_vector_trace("u × v", res, TEAL, width=4),
+                ]
+            )
+            polygons.append(
+                (np.array([np.zeros(3), u, u + v, v]), "Spanned Plane", AMBER)
+            )
+
+        elif operation == OP_NORM:
+            mag = float(np.linalg.norm(u))
+            sq_terms = " + ".join(f"({fmt_scalar(x)})^2" for x in u)
+            st.latex(r"\|\mathbf{u}\|=\sqrt{" + sq_terms + "}=" + fmt_scalar(mag))
+            st.metric("Euclidean Length ‖u‖", fmt_scalar(mag))
+            vectors.append(make_vector_trace("u", u, SAGE, width=4))
+            if mag > EPS:
+                unit_u = u / mag
+                st.latex(
+                    r"\hat{\mathbf{u}}=\frac{\mathbf{u}}{\|\mathbf{u}\|}="
+                    + fmt_vec_latex(unit_u)
+                )
+                vectors.append(
+                    make_vector_trace("unit vector û", unit_u, CORAL, dash="dash", width=3)
+                )
+                if dim == 2:
+                    t = np.linspace(0, 2 * math.pi, 180)
+                    circle = np.column_stack([mag * np.cos(t), mag * np.sin(t)])
+                    arcs.append((circle, "Radius ‖u‖", SLATE, "dot"))
+            else:
+                st.caption("Zero vector has no defined unit direction.")
+
+        elif operation == OP_ANGLE:
+            nu, nv = float(np.linalg.norm(u)), float(np.linalg.norm(v))
+            vectors.extend(
+                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+            )
+            if nu < EPS or nv < EPS:
+                warning_text = "Angle is undefined when either vector is the zero vector."
+            else:
+                dot_val = float(u @ v)
+                cos_val = float(np.clip(dot_val / (nu * nv), -1.0, 1.0))
+                theta = math.acos(cos_val)
+                st.latex(
+                    r"\cos\theta=\frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}=\frac{"
+                    + fmt_scalar(dot_val)
+                    + "}{"
+                    + fmt_scalar(nu)
+                    + r"\cdot "
+                    + fmt_scalar(nv)
+                    + f"}}={cos_val:.4f}"
+                )
+                st.latex(
+                    rf"\theta=\arccos({cos_val:.4f})={math.degrees(theta):.2f}^\circ"
+                )
+                m1, m2 = st.columns(2)
+                m1.metric("Angle (Degrees)", f"{math.degrees(theta):.2f}°")
+                m2.metric("Angle (Radians)", f"{theta:.4f}")
+                arc_pts = sample_angle_arc(u, v, 0.36 * min(nu, nv))
+                if arc_pts is not None:
+                    arcs.append((arc_pts, "Angle θ", AMBER, "solid"))
+
+        elif operation == OP_PROJ:
+            vectors.extend(
+                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+            )
+            vv = float(v @ v)
+            if vv < EPS:
+                warning_text = "Projection onto the zero vector is undefined."
+            else:
+                dot_val = float(u @ v)
+                proj = (dot_val / vv) * v
+                ortho = u - proj
+                st.latex(
+                    r"\mathrm{proj}_{\mathbf{v}}\mathbf{u}=\frac{\mathbf{u}\cdot\mathbf{v}}{\mathbf{v}\cdot\mathbf{v}}\mathbf{v}=\frac{"
+                    + fmt_scalar(dot_val)
+                    + "}{"
+                    + fmt_scalar(vv)
+                    + "}"
+                    + fmt_vec_latex(v)
+                    + "="
+                    + fmt_vec_latex(proj)
+                )
+                st.metric("Scalar Component comp_v(u)", fmt_scalar(dot_val / math.sqrt(vv)))
+                st.latex(
+                    r"\mathbf{u}_{\perp}=\mathbf{u}-\mathrm{proj}_{\mathbf{v}}\mathbf{u}="
+                    + fmt_vec_latex(ortho)
+                )
+                vectors.extend(
+                    [
+                        make_vector_trace("proj_v(u)", proj, TEAL, width=4),
+                        make_vector_trace("orthogonal u⊥", ortho, PLUM, tail=proj, dash="dash", width=3),
+                    ]
+                )
+
+        if warning_text:
+            st.warning(warning_text)
+
+    with plot_col:
+        st.subheader(f"Interactive {dim}D Plot")
+        fig = (
+            build_2d_figure(vectors, polygons, arcs)
+            if dim == 2
+            else build_3d_figure(vectors, polygons, arcs)
+        )
+        st.plotly_chart(fig, theme=None)
+        if dim == 3:
+            st.caption("Drag to orbit, scroll to zoom, and double-click to reset view.")
+
+
+# =====================================================================
+# VIEW 3: Matrix Transform Studio
+# =====================================================================
+def generate_sample_artwork(width: int = 440, height: int = 320) -> Image.Image:
+    """Create a crisp asymmetric pastel emblem so rotation/reflection are obvious."""
+    canvas = Image.new("RGBA", (width, height), (246, 242, 233, 255))
+    draw = ImageDraw.Draw(canvas)
+
+    # Subtle coordinate grid
+    for gx in range(0, width, 40):
+        draw.line([(gx, 0), (gx, height)], fill=(217, 226, 220, 255), width=1)
+    for gy in range(0, height, 40):
+        draw.line([(0, gy), (width, gy)], fill=(217, 226, 220, 255), width=1)
+
+    # Asymmetric house silhouette + chimney
+    draw.rectangle([258, 74, 286, 130], fill=(201, 107, 75, 255))
+    draw.polygon([(118, 150), (220, 66), (322, 150)], fill=(47, 111, 94, 255))
+    draw.rectangle([144, 150, 296, 254], fill=(224, 237, 230, 255), outline=(47, 111, 94, 255), width=4)
+    draw.rectangle([168, 186, 206, 254], fill=(201, 107, 75, 255))
+    draw.ellipse([236, 174, 274, 212], fill=(45, 140, 158, 255))
+
+    # Corner marker & directional arrow pointing right
+    draw.ellipse([20, 20, 56, 56], fill=(201, 107, 75, 255))
+    draw.line([(330, 218), (400, 218)], fill=(45, 140, 158, 255), width=8)
+    draw.polygon([(392, 198), (420, 218), (392, 238)], fill=(45, 140, 158, 255))
+
+    # Outer border & label
+    draw.rectangle([0, 0, width - 1, height - 1], outline=(47, 111, 94, 255), width=5)
+    draw.text((22, height - 28), "SAMPLE", fill=(47, 111, 94, 255))
+    return canvas
+
+
+def build_transform_matrix(kind: str, w: int, h: int):
+    """Render parameter controls and return (3x3 matrix, summary dict, symbolic LaTeX)."""
+    if kind == "Rotation":
+        angle = st.slider("Rotation Angle θ (degrees, CCW)", -360, 360, 35)
+        rad = math.radians(angle)
+        cos_a, sin_a = math.cos(rad), math.sin(rad)
+        mat = np.array([[cos_a, -sin_a, 0.0], [sin_a, cos_a, 0.0], [0.0, 0.0, 1.0]])
+        sym = r"\begin{bmatrix}\cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1\end{bmatrix}"
+        return mat, {"Angle θ": f"{angle}°"}, sym
+
+    if kind == "Scaling":
+        lock_ratio = st.checkbox("Lock aspect ratio (sx = sy)", value=True)
+        sx = st.slider("Horizontal Scale (sx)", 0.2, 3.0, 1.4, 0.1)
+        sy = sx if lock_ratio else st.slider("Vertical Scale (sy)", 0.2, 3.0, 1.0, 0.1)
+        mat = np.array([[sx, 0.0, 0.0], [0.0, sy, 0.0], [0.0, 0.0, 1.0]])
+        sym = r"\begin{bmatrix}s_x & 0 & 0 \\ 0 & s_y & 0 \\ 0 & 0 & 1\end{bmatrix}"
+        return mat, {"sx": sx, "sy": sy}, sym
+
+    if kind == "Reflection":
+        axes_map = {
+            "Across X-axis (y → −y)": (
+                np.array([[1.0, 0.0], [0.0, -1.0]]),
+                r"\begin{bmatrix}1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+            "Across Y-axis (x → −x)": (
+                np.array([[-1.0, 0.0], [0.0, 1.0]]),
+                r"\begin{bmatrix}-1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+            "Across line y = x": (
+                np.array([[0.0, 1.0], [1.0, 0.0]]),
+                r"\begin{bmatrix}0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+            "Across line y = −x": (
+                np.array([[0.0, -1.0], [-1.0, 0.0]]),
+                r"\begin{bmatrix}0 & -1 & 0 \\ -1 & 0 & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+            "Through Center Origin": (
+                np.array([[-1.0, 0.0], [0.0, -1.0]]),
+                r"\begin{bmatrix}-1 & 0 & 0 \\ 0 & -1 & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+            "Across Custom Line at Angle α": (
+                None,
+                r"\begin{bmatrix}\cos 2\alpha & \sin 2\alpha & 0 \\ \sin 2\alpha & -\cos 2\alpha & 0 \\ 0 & 0 & 1\end{bmatrix}",
+            ),
+        }
+        chosen = st.selectbox("Reflection Axis", list(axes_map.keys()))
+        linear_block, sym = axes_map[chosen]
+        meta = {"Axis": chosen}
+        if linear_block is None:
+            alpha = st.slider("Line Angle α (degrees)", -180, 180, 30)
+            t = math.radians(2 * alpha)
+            linear_block = np.array(
+                [[math.cos(t), math.sin(t)], [math.sin(t), -math.cos(t)]]
+            )
+            meta["α"] = f"{alpha}°"
+        mat = np.eye(3)
+        mat[:2, :2] = linear_block
+        return mat, meta, sym
+
+    if kind == "Shearing":
+        mode = st.radio(
+            "Shear Direction",
+            ["Horizontal (x' = x + kx·y)", "Vertical (y' = y + ky·x)", "Combined"],
+            horizontal=True,
+        )
+        kx = ky = 0.0
+        if mode.startswith("Horizontal") or mode == "Combined":
+            kx = st.slider("Horizontal Shear Factor (kx)", -1.5, 1.5, 0.45, 0.05)
+        if mode.startswith("Vertical") or mode == "Combined":
+            ky = st.slider("Vertical Shear Factor (ky)", -1.5, 1.5, 0.35, 0.05)
+        mat = np.array([[1.0, kx, 0.0], [ky, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        sym = r"\begin{bmatrix}1 & k_x & 0 \\ k_y & 1 & 0 \\ 0 & 0 & 1\end{bmatrix}"
+        return mat, {"kx": kx, "ky": ky}, sym
+
+    tx = st.slider("Horizontal Shift tx (px, + right)", -w, w, 60, 5)
+    ty = st.slider("Vertical Shift ty (px, + up)", -h, h, 35, 5)
+    mat = np.array([[1.0, 0.0, float(tx)], [0.0, 1.0, float(ty)], [0.0, 0.0, 1.0]])
+    sym = r"\begin{bmatrix}1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1\end{bmatrix}"
+    return mat, {"tx": f"{tx} px", "ty": f"{ty} px"}, sym
+
+
+def corners_homogeneous(w: int, h: int) -> np.ndarray:
+    """Return image boundary corners in centered Cartesian coordinates (+y up)."""
+    return np.array(
+        [
+            [-w / 2, -h / 2, 1.0],
+            [w / 2, -h / 2, 1.0],
+            [w / 2, h / 2, 1.0],
+            [-w / 2, h / 2, 1.0],
+        ]
+    ).T
+
+
+def warp_image(img: Image.Image, M: np.ndarray, max_dim: int = 3000) -> Image.Image:
+    w, h = img.size
+    warped_corners = M @ corners_homogeneous(w, h)
+    out_w = int(min(max(math.ceil(2 * np.max(np.abs(warped_corners[0]))), 1), max_dim))
+    out_h = int(min(max(math.ceil(2 * np.max(np.abs(warped_corners[1]))), 1), max_dim))
+
+    px_to_math_out = np.array(
+        [[1.0, 0.0, -out_w / 2], [0.0, -1.0, out_h / 2], [0.0, 0.0, 1.0]]
+    )
+    math_to_px_in = np.array(
+        [[1.0, 0.0, w / 2], [0.0, -1.0, h / 2], [0.0, 0.0, 1.0]]
+    )
+    affine_map = math_to_px_in @ np.linalg.inv(M) @ px_to_math_out
+    coeffs = tuple(affine_map[:2, :].ravel())
+    return img.transform(
+        (out_w, out_h),
+        Image.Transform.AFFINE,
+        coeffs,
+        resample=Image.Resampling.BILINEAR,
+        fillcolor=(0, 0, 0, 0),
+    )
+
+
+def render_transform_studio() -> None:
+    st.markdown("### 🎨 Matrix Transform Studio")
+    st.caption(
+        "Apply 2D homogeneous transformations relative to the image center (+y axis pointing upward)."
+    )
+
+    top_up, top_kind = st.columns([1.3, 1], gap="large")
+    with top_up:
+        uploaded = st.file_uploader(
+            "Upload Image (PNG, JPG, JPEG, WEBP, BMP)",
+            type=["png", "jpg", "jpeg", "webp", "bmp"],
+        )
+    with top_kind:
+        transform_kind = st.selectbox(
+            "Transformation Type",
+            ["Rotation", "Scaling", "Reflection", "Shearing", "Translation"],
+        )
+
+    if uploaded is not None:
+        try:
+            src_img = ImageOps.exif_transpose(Image.open(uploaded)).convert("RGBA")
+            src_img.thumbnail((720, 720))
+        except Exception:
+            st.error("Unable to read that image file. Please try another format.")
+            return
+    else:
+        src_img = generate_sample_artwork()
+        st.info(
+            "Using the built-in asymmetric emblem. Upload your own photo above to test custom images."
+        )
+
+    w, h = src_img.size
+
+    # Parameter controls row
+    p_left, p_right = st.columns([1.55, 1], gap="large")
+    with p_left:
+        M, params_dict, sym_latex = build_transform_matrix(transform_kind, w, h)
+    with p_right:
+        transparent_bg = st.checkbox("Transparent canvas (PNG)", value=False)
+        bg_hex = "#FFFFFF" if transparent_bg else st.color_picker("Canvas Fill", "#F6F2E9")
+        export_fmt = st.radio("Download Format", ["PNG", "JPEG"], horizontal=True)
+
+    det_val = float(np.linalg.det(M[:2, :2]))
+    st.divider()
+
+    if abs(det_val) < 1e-6:
+        st.error(
+            "Singular matrix detected (determinant ≈ 0). Adjust the parameters so the transformation stays invertible."
+        )
+        return
+
+    transformed = warp_image(src_img, M)
+    if not transparent_bg:
+        fill_layer = Image.new("RGBA", transformed.size, bg_hex)
+        fill_layer.alpha_composite(transformed)
+        preview_img = fill_layer
+    else:
+        preview_img = transformed
+
+    out_buffer = io.BytesIO()
+    if export_fmt == "JPEG":
+        rgb_layer = Image.new("RGBA", preview_img.size, bg_hex)
+        rgb_layer.alpha_composite(preview_img)
+        rgb_layer.convert("RGB").save(out_buffer, format="JPEG", quality=92)
+        mime_type, ext = "image/jpeg", "jpg"
+    else:
+        preview_img.save(out_buffer, format="PNG")
+        mime_type, ext = "image/png", "png"
+
+    # Prominent Before / After Gallery
+    g_before, g_after = st.columns(2, gap="large")
+    with g_before:
+        st.subheader("Original Image")
+        st.image(src_img, caption=f"{w} × {h} px")
+    with g_after:
+        st.subheader(f"Transformed ({transform_kind})")
+        st.image(preview_img, caption=f"{preview_img.size[0]} × {preview_img.size[1]} px")
+        st.download_button(
+            f"⬇️ Download Result ({export_fmt})",
+            data=out_buffer.getvalue(),
+            file_name=f"transformed_{transform_kind.lower()}.{ext}",
+            mime=mime_type,
+        )
+
+    st.divider()
+
+    # Matrix Inspector & Basis Frame Deformation Plot
+    m_col, frame_col = st.columns([1.05, 1.2], gap="large")
+    with m_col:
+        st.subheader("Matrix Inspector")
+        summary_str = " · ".join(
+            f"**{k}:** {fmt_scalar(v) if isinstance(v, (int, float, np.floating)) else v}"
+            for k, v in params_dict.items()
+        )
+        st.markdown(summary_str)
+        st.latex(r"M_{\text{symbolic}} = " + sym_latex)
+        st.latex(r"M = " + fmt_mat_latex(M))
+        st.latex(
+            r"\begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = M \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}"
+        )
+
+        orient_label = (
+            "Orientation Preserved"
+            if det_val > 0
+            else "Orientation Reversed (Reflection)"
+        )
+        orient_bg = "#e5f3ec" if det_val > 0 else "#fdf0ea"
+        orient_fg = SAGE if det_val > 0 else CORAL
+        st.metric("Determinant det(M₂ₓ₂) — Area Factor", fmt_scalar(det_val))
+        st.markdown(
+            f'<span class="status-badge" style="background:{orient_bg};color:{orient_fg};">'
+            f'{orient_label}</span>',
+            unsafe_allow_html=True,
+        )
+
+        with st.expander("View Inverse Matrix (M⁻¹)"):
+            st.latex(r"M^{-1} = " + fmt_mat_latex(np.linalg.inv(M)))
+            st.caption("Applying M⁻¹ maps every transformed coordinate back to the original image.")
+
+    with frame_col:
+        st.subheader("Frame & Basis Deformation")
+        orig_corners = corners_homogeneous(w, h)[:2].T
+        new_corners = (M @ corners_homogeneous(w, h))[:2].T
+        scale_len = 0.35 * min(w, h)
+        origin_t = (M @ np.array([0.0, 0.0, 1.0]))[:2]
+        e1_t = (M @ np.array([scale_len, 0.0, 1.0]))[:2]
+        e2_t = (M @ np.array([0.0, scale_len, 1.0]))[:2]
+
+        frame_vecs = [
+            make_vector_trace("e₁ (original)", [scale_len, 0.0], SLATE, dash="dot", width=2),
+            make_vector_trace("e₂ (original)", [0.0, scale_len], SLATE, dash="dot", width=2),
+            make_vector_trace("M·e₁ (transformed)", e1_t, SAGE, tail=origin_t, width=3),
+            make_vector_trace("M·e₂ (transformed)", e2_t, CORAL, tail=origin_t, width=3),
+        ]
+        frame_polys = [
+            (orig_corners, "Original Frame", TEAL),
+            (new_corners, "Transformed Frame", CORAL),
+        ]
+        st.plotly_chart(build_2d_figure(frame_vecs, frame_polys), theme=None)
+
+
+# =====================================================================
+# Entry Point
+# =====================================================================
+def main() -> None:
+    inject_studio_theme()
+    if "active_view" not in st.session_state:
+        st.session_state["active_view"] = VIEW_HOME
+
+    current = render_top_nav()
+    if current == VIEW_HOME:
+        render_home_view()
+    elif current == VIEW_VECTORS:
+        render_vector_lab()
+    else:
+        render_transform_studio()
+
+    st.markdown(
+        '<div class="footer-note">'
+        'LinAlg Studio • Enjel Monalisa Liberti (004202500090) · '
+        'Muhammad Akram Mansur (004202500140) · '
+        'Tongam Partahi Simamora (004202500043)'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
+main()
