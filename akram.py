@@ -1,5 +1,6 @@
 """
 LinAlg Studio — Interactive Linear Algebra Web Application
+Theme: Royal Maroon & Antique Gold
 Built with Python, Streamlit, NumPy, Plotly, and Pillow.
 
 Team:
@@ -21,20 +22,21 @@ from PIL import Image, ImageDraw, ImageOps
 
 st.set_page_config(
     page_title="LinAlg Studio | Linear Algebra App",
-    page_icon="🧭",
+    page_icon="👑",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
 ROOT_DIR = Path(__file__).resolve().parent
 
-# Cohesive Sage & Apricot Pastel Palette
-SAGE = "#2f6f5e"
-CORAL = "#c96b4b"
-TEAL = "#2d8c9e"
-AMBER = "#d4912a"
-PLUM = "#7c5878"
-SLATE = "#7a8983"
+# Royal Maroon & Antique Gold Palette
+MAROON = "#7b1e32"
+DEEP_MAROON = "#521120"
+GOLD = "#c4962c"
+BRIGHT_GOLD = "#d9b04c"
+ROSE_WINE = "#9f3b54"
+BRONZE = "#9c6b21"
+WARM_SLATE = "#8a7e72"
 EPS = 1e-9
 
 VIEW_HOME = "Home & Team"
@@ -48,9 +50,9 @@ TEAM_ROSTER = [
         "sid": "004202500090",
         "tag": "Member 01",
         "monogram": "EL",
-        "frame_color": "#b9dcd0",  # pastel sage
-        "tint_bg": "#edf7f3",
-        "ink": "#25574a",
+        "frame_color": "#d4af55",  # champagne gold
+        "tint_bg": "#fcf6e6",
+        "ink": "#6e5010",
         "candidates": [
             "member1.jpg",
             "member1.jpeg",
@@ -68,9 +70,9 @@ TEAM_ROSTER = [
         "sid": "004202500140",
         "tag": "Member 02",
         "monogram": "MM",
-        "frame_color": "#f1c7b6",  # pastel apricot
-        "tint_bg": "#fdf2ed",
-        "ink": "#8b452e",
+        "frame_color": "#8f2c42",  # royal maroon
+        "tint_bg": "#f9ecef",
+        "ink": "#5c1323",
         "candidates": [
             "member2.jpg",
             "member2.jpeg",
@@ -88,9 +90,9 @@ TEAM_ROSTER = [
         "sid": "004202500043",
         "tag": "Member 03",
         "monogram": "TS",
-        "frame_color": "#f1dfb4",  # pastel buttercream
-        "tint_bg": "#fdf8ea",
-        "ink": "#73581d",
+        "frame_color": "#c59142",  # antique bronze gold
+        "tint_bg": "#faf1e2",
+        "ink": "#694613",
         "candidates": [
             "member3.jpg",
             "member3.jpeg",
@@ -107,15 +109,15 @@ TEAM_ROSTER = [
 
 
 # =====================================================================
-# Theme Styling (Warm Ivory, Sage & Soft Apricot)
+# Theme Styling (Royal Maroon, Antique Gold & Warm Champagne)
 # =====================================================================
 def inject_studio_theme() -> None:
     st.markdown(
         """
 <style>
 .stApp {
-    background: linear-gradient(155deg, #f9f7f1 0%, #f1f7f4 48%, #fbf3ed 100%);
-    color: #21302b;
+    background: linear-gradient(155deg, #fdfaf4 0%, #f8f1e5 52%, #f4e6e8 100%);
+    color: #2d181c;
 }
 [data-testid="stHeader"] {
     background: transparent;
@@ -127,7 +129,7 @@ def inject_studio_theme() -> None:
 [data-testid="stMarkdownContainer"],
 [data-testid="stMetricValue"],
 [data-testid="stMetricLabel"] {
-    color: #21302b;
+    color: #2d181c;
 }
 .block-container {
     padding-top: 2rem;
@@ -140,34 +142,34 @@ def inject_studio_theme() -> None:
     justify-content: space-between;
     padding-bottom: 12px;
     margin-bottom: 14px;
-    border-bottom: 1.5px solid #d5e0da;
+    border-bottom: 2px solid #dfc589;
 }
 .studio-brand {
-    font-size: 1.32rem;
+    font-size: 1.35rem;
     font-weight: 800;
-    color: #1f332c;
-    letter-spacing: -0.3px;
+    color: #5c1323 !important;
+    letter-spacing: -0.25px;
 }
 .studio-subbrand {
-    font-size: 0.82rem;
-    color: #5b6e66;
-    font-weight: 600;
+    font-size: 0.8rem;
+    color: #9b7320 !important;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 1.1px;
 }
 .hero-panel {
-    background: linear-gradient(135deg, #e5f3ec 0%, #f8f5ec 55%, #fae8df 100%);
-    border: 1.5px solid #d0dfd7;
+    background: linear-gradient(135deg, #521120 0%, #7b1e32 58%, #470d1a 100%);
+    border: 2px solid #cda03f;
     border-radius: 24px;
     padding: 36px 34px;
-    box-shadow: 0 10px 26px rgba(47, 111, 94, 0.08);
+    box-shadow: 0 12px 30px rgba(82, 17, 32, 0.22);
     height: 100%;
 }
-.eyebrow-chip {
+.hero-panel .eyebrow-chip {
     display: inline-block;
-    background: rgba(255, 255, 255, 0.85);
-    color: #2f6f5e;
-    border: 1px solid #c3d9cf;
+    background: rgba(217, 176, 76, 0.18);
+    color: #f7de9c !important;
+    border: 1px solid #d9b04c;
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 700;
@@ -176,55 +178,55 @@ def inject_studio_theme() -> None:
     padding: 5px 14px;
     margin-bottom: 14px;
 }
-.hero-heading {
+.hero-panel .hero-heading {
     font-size: 2.25rem;
     font-weight: 800;
-    color: #1f302a;
+    color: #fffaf0 !important;
     line-height: 1.18;
     margin: 0 0 14px 0;
 }
-.hero-copy {
+.hero-panel .hero-copy {
     font-size: 1rem;
-    color: #485b54;
+    color: #f4e4d6 !important;
     line-height: 1.65;
     margin: 0;
 }
 .snapshot-card {
-    background: rgba(255, 255, 255, 0.9);
-    border: 1.5px solid #dce5df;
+    background: rgba(255, 252, 246, 0.95);
+    border: 1.5px solid #e1cb96;
     border-radius: 24px;
     padding: 26px 26px 22px 26px;
-    box-shadow: 0 10px 24px rgba(47, 111, 94, 0.07);
+    box-shadow: 0 10px 24px rgba(82, 17, 32, 0.08);
     height: 100%;
 }
 .snapshot-heading {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
-    letter-spacing: 1.1px;
-    font-weight: 700;
-    color: #6a7d75;
+    letter-spacing: 1.2px;
+    font-weight: 750;
+    color: #8f6b20 !important;
     margin-bottom: 14px;
 }
 .snapshot-item {
-    background: #f5f9f7;
-    border-left: 4px solid #2f6f5e;
+    background: #f9eff1;
+    border-left: 4px solid #7b1e32;
     border-radius: 12px;
     padding: 12px 15px;
     margin-bottom: 11px;
 }
 .snapshot-item.alt {
-    background: #fcf4f0;
-    border-left-color: #c96b4b;
+    background: #fcf5e5;
+    border-left-color: #c4962c;
 }
 .snapshot-title {
     font-weight: 700;
     font-size: 0.98rem;
-    color: #21302b;
+    color: #3d141d !important;
     margin-bottom: 2px;
 }
 .snapshot-desc {
     font-size: 0.86rem;
-    color: #54665f;
+    color: #63494f !important;
     margin: 0;
     line-height: 1.45;
 }
@@ -235,48 +237,50 @@ def inject_studio_theme() -> None:
 }
 .stat-pill {
     flex: 1;
-    background: #fbf8ef;
-    border: 1px solid #e6dec4;
+    background: linear-gradient(180deg, #fdf8ec 0%, #f6ead0 100%);
+    border: 1px solid #dec27f;
     border-radius: 12px;
     padding: 9px 8px;
     text-align: center;
 }
 .stat-num {
     font-weight: 800;
-    font-size: 1.05rem;
-    color: #2c4139;
+    font-size: 1.08rem;
+    color: #6d1a2c !important;
 }
 .stat-lbl {
-    font-size: 0.72rem;
-    color: #6c7973;
+    font-size: 0.71rem;
+    color: #82611b !important;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    font-weight: 600;
 }
 .section-bar {
     font-size: 1.28rem;
-    font-weight: 750;
-    color: #1f302a;
+    font-weight: 800;
+    color: #5c1323 !important;
     margin: 28px 0 14px 0;
     padding-left: 12px;
-    border-left: 4px solid #2f6f5e;
+    border-left: 4px solid #c4962c;
 }
 .team-card {
-    background: rgba(255, 255, 255, 0.94);
-    border: 1.5px solid #dbe4df;
+    background: rgba(255, 252, 246, 0.96);
+    border: 2px solid #d9be82;
     border-radius: 22px;
     padding: 18px 18px 20px 18px;
-    box-shadow: 0 8px 22px rgba(33, 48, 43, 0.06);
+    box-shadow: 0 8px 22px rgba(82, 17, 32, 0.08);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     margin-bottom: 12px;
 }
 .team-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(33, 48, 43, 0.11);
+    box-shadow: 0 14px 28px rgba(82, 17, 32, 0.16);
 }
 .portrait-mat {
     border-radius: 16px;
     padding: 8px;
     margin-bottom: 14px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 .portrait-img {
     width: 100%;
@@ -284,14 +288,14 @@ def inject_studio_theme() -> None:
     object-fit: cover;
     object-position: center 22%;
     border-radius: 11px;
-    border: 3px solid #ffffff;
+    border: 3px solid #fffaf0;
     display: block;
 }
 .portrait-fallback {
     width: 100%;
     height: 220px;
     border-radius: 11px;
-    border: 3px solid #ffffff;
+    border: 3px solid #fffaf0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -312,23 +316,16 @@ def inject_studio_theme() -> None:
 .member-fullname {
     font-size: 1.12rem;
     font-weight: 750;
-    color: #1f302a;
+    color: #3a121b !important;
     line-height: 1.3;
     margin: 0 0 4px 0;
 }
 .member-sid {
     font-size: 0.88rem;
-    color: #5b6e66;
-    font-weight: 600;
+    color: #7c5c20 !important;
+    font-weight: 650;
     letter-spacing: 0.35px;
     margin: 0;
-}
-.panel-box {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1.5px solid #dbe4df;
-    border-radius: 18px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
 }
 .status-badge {
     display: inline-block;
@@ -337,40 +334,53 @@ def inject_studio_theme() -> None:
     padding: 4px 12px;
     border-radius: 999px;
     margin-top: 6px;
+    border: 1px solid rgba(196, 150, 44, 0.35);
 }
 .footer-note {
     text-align: center;
-    color: #6b7d75;
+    color: #7a5c5e !important;
     font-size: 0.82rem;
+    font-weight: 500;
     padding-top: 18px;
     margin-top: 28px;
-    border-top: 1px solid #d9e2dd;
+    border-top: 1.5px solid #e0ca96;
 }
 .stButton > button {
     border-radius: 12px !important;
     font-weight: 650 !important;
     padding: 0.45rem 1.05rem !important;
-    border: 1.5px solid #c9dad2 !important;
-    background: #ffffff !important;
-    color: #21302b !important;
+    border: 1.5px solid #d7bc7b !important;
+    background: #fffdf8 !important;
+    color: #5c1323 !important;
     transition: all 0.18s ease !important;
 }
 .stButton > button:hover {
-    background: #edf5f1 !important;
-    border-color: #2f6f5e !important;
-    color: #1e4b3f !important;
+    background: #faf0d7 !important;
+    border-color: #b88b28 !important;
+    color: #460c18 !important;
 }
 .stButton > button[kind="primary"],
 .stButton > button[data-testid="stBaseButton-primary"] {
-    background: linear-gradient(135deg, #2f6f5e 0%, #3d8572 100%) !important;
-    border-color: #2f6f5e !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, #6d1a2c 0%, #8c243a 100%) !important;
+    border: 1.5px solid #d4af55 !important;
+    color: #fffaf0 !important;
 }
 .stButton > button[kind="primary"]:hover,
 .stButton > button[data-testid="stBaseButton-primary"]:hover {
-    background: linear-gradient(135deg, #275d4f 0%, #337361 100%) !important;
-    border-color: #275d4f !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, #541120 0%, #731c2f 100%) !important;
+    border-color: #e6c66f !important;
+    color: #fffaf0 !important;
+}
+.stDownloadButton > button {
+    border-radius: 12px !important;
+    font-weight: 650 !important;
+    background: linear-gradient(135deg, #c4962c 0%, #dab24f 100%) !important;
+    border: 1.5px solid #9f751a !important;
+    color: #361018 !important;
+}
+.stDownloadButton > button:hover {
+    background: linear-gradient(135deg, #b08420 0%, #cca23d 100%) !important;
+    color: #290b11 !important;
 }
 </style>
 """,
@@ -385,14 +395,14 @@ def switch_view(target: str) -> None:
 def render_top_nav() -> str:
     st.markdown(
         '<div class="studio-topbar">'
-        '<div class="studio-brand">🧭 LinAlg Studio</div>'
+        '<div class="studio-brand">👑 LinAlg Studio</div>'
         '<div class="studio-subbrand">Linear Algebra Final Project</div>'
         '</div>',
         unsafe_allow_html=True,
     )
     active = st.session_state["active_view"]
     nav_cols = st.columns([1, 1, 1.15, 2.2])
-    icons = {VIEW_HOME: "🏠", VIEW_VECTORS: "↗️", VIEW_TRANSFORMS: "🎨"}
+    icons = {VIEW_HOME: "🏛️", VIEW_VECTORS: "↗️", VIEW_TRANSFORMS: "🎨"}
     for idx, view_name in enumerate(NAV_VIEWS):
         is_current = active == view_name
         with nav_cols[idx]:
@@ -565,25 +575,25 @@ def build_2d_figure(vectors, polygons=(), arcs=()) -> go.Figure:
     fig.update_layout(
         height=500,
         margin=dict(l=12, r=12, t=12, b=16),
-        plot_bgcolor="#fcfbf7",
-        paper_bgcolor="#fcfbf7",
-        font=dict(color="#21302b"),
+        plot_bgcolor="#fdfaf4",
+        paper_bgcolor="#fdfaf4",
+        font=dict(color="#2d181c"),
         xaxis=dict(
             range=[-bound, bound],
             title="x",
-            gridcolor="#e3ebe6",
+            gridcolor="#eadfc9",
             zeroline=True,
-            zerolinecolor="#536860",
+            zerolinecolor="#6d4d53",
             zerolinewidth=1.5,
         ),
         yaxis=dict(
             range=[-bound, bound],
             title="y",
-            gridcolor="#e3ebe6",
+            gridcolor="#eadfc9",
             scaleanchor="x",
             scaleratio=1,
             zeroline=True,
-            zerolinecolor="#536860",
+            zerolinecolor="#6d4d53",
             zerolinewidth=1.5,
         ),
         legend=dict(orientation="h", yanchor="top", y=-0.12, x=0),
@@ -677,15 +687,15 @@ def build_3d_figure(vectors, polygons=(), arcs=()) -> go.Figure:
     axis_cfg = dict(
         range=[-bound, bound],
         showbackground=True,
-        backgroundcolor="#f6f9f7",
-        gridcolor="#d5e0da",
-        zerolinecolor="#536860",
+        backgroundcolor="#faf4e8",
+        gridcolor="#e3d3b5",
+        zerolinecolor="#6d4d53",
     )
     fig.update_layout(
         height=540,
         margin=dict(l=0, r=0, t=0, b=0),
-        paper_bgcolor="#fcfbf7",
-        font=dict(color="#21302b"),
+        paper_bgcolor="#fdfaf4",
+        font=dict(color="#2d181c"),
         scene=dict(
             xaxis=dict(title="x", **axis_cfg),
             yaxis=dict(title="y", **axis_cfg),
@@ -841,7 +851,6 @@ def render_vector_lab() -> None:
         st.markdown("**Canvas Aids**")
         show_basis = st.checkbox("Show basis (î, ĵ, k̂)", value=True)
 
-    # Side-by-side vector input bar
     in_left, in_right = st.columns(2, gap="large")
     with in_left:
         u = input_vector_row("u", dim, [3.0, 1.5, 1.0])
@@ -860,16 +869,15 @@ def render_vector_lab() -> None:
 
     st.divider()
 
-    # Main Split: Interactive Plot (LEFT) | Analytical Steps (RIGHT)
     plot_col, calc_col = st.columns([1.42, 1.05], gap="large")
     vectors: list[dict] = []
     polygons: list[tuple] = []
     arcs: list[tuple] = []
 
     if show_basis:
-        basis_defs = [("î", [1, 0, 0], SLATE), ("ĵ", [0, 1, 0], SLATE)]
+        basis_defs = [("î", [1, 0, 0], WARM_SLATE), ("ĵ", [0, 1, 0], WARM_SLATE)]
         if dim == 3:
-            basis_defs.append(("k̂", [0, 0, 1], SLATE))
+            basis_defs.append(("k̂", [0, 0, 1], WARM_SLATE))
         for b_label, b_raw, b_col in basis_defs:
             vectors.append(
                 make_vector_trace(
@@ -899,15 +907,15 @@ def render_vector_lab() -> None:
             )
             vectors.extend(
                 [
-                    make_vector_trace("u", u, SAGE),
-                    make_vector_trace("v", v, CORAL),
-                    make_vector_trace("v (shifted)", v, CORAL, tail=u, dash="dash", width=2),
-                    make_vector_trace("u (shifted)", u, SAGE, tail=v, dash="dash", width=2),
-                    make_vector_trace("u + v", res, TEAL, width=4),
+                    make_vector_trace("u", u, MAROON),
+                    make_vector_trace("v", v, GOLD),
+                    make_vector_trace("v (shifted)", v, GOLD, tail=u, dash="dash", width=2),
+                    make_vector_trace("u (shifted)", u, MAROON, tail=v, dash="dash", width=2),
+                    make_vector_trace("u + v", res, DEEP_MAROON, width=4),
                 ]
             )
             polygons.append(
-                (np.array([np.zeros(dim), u, res, v]), "Parallelogram Span", SAGE)
+                (np.array([np.zeros(dim), u, res, v]), "Parallelogram Span", GOLD)
             )
 
         elif operation == OP_SUB:
@@ -926,10 +934,10 @@ def render_vector_lab() -> None:
             )
             vectors.extend(
                 [
-                    make_vector_trace("u", u, SAGE),
-                    make_vector_trace("v", v, CORAL),
-                    make_vector_trace("u − v (origin)", res, TEAL, width=4),
-                    make_vector_trace("u − v (v → u)", res, TEAL, tail=v, dash="dash", width=3),
+                    make_vector_trace("u", u, MAROON),
+                    make_vector_trace("v", v, GOLD),
+                    make_vector_trace("u − v (origin)", res, BRONZE, width=4),
+                    make_vector_trace("u − v (v → u)", res, BRONZE, tail=v, dash="dash", width=3),
                 ]
             )
 
@@ -959,8 +967,8 @@ def render_vector_lab() -> None:
                 )
             vectors.extend(
                 [
-                    make_vector_trace("u", u, SAGE),
-                    make_vector_trace(f"{fmt_scalar(c_val)}·u", res, CORAL, width=4),
+                    make_vector_trace("u", u, MAROON),
+                    make_vector_trace(f"{fmt_scalar(c_val)}·u", res, GOLD, width=4),
                 ]
             )
 
@@ -970,29 +978,29 @@ def render_vector_lab() -> None:
             st.latex(r"\mathbf{u}\cdot\mathbf{v}=" + terms + "=" + fmt_scalar(dot_val))
             st.metric("Scalar Product (u · v)", fmt_scalar(dot_val))
             if abs(dot_val) < 1e-9:
-                badge_bg, badge_fg, badge_txt = "#e5f3ec", SAGE, "Orthogonal (90°)"
+                badge_bg, badge_fg, badge_txt = "#fcf5e3", "#8c6718", "Orthogonal (90°)"
             elif dot_val > 0:
-                badge_bg, badge_fg, badge_txt = "#eef6f8", TEAL, "Acute Angle (< 90°)"
+                badge_bg, badge_fg, badge_txt = "#f9edf0", MAROON, "Acute Angle (< 90°)"
             else:
-                badge_bg, badge_fg, badge_txt = "#fdf0ea", CORAL, "Obtuse Angle (> 90°)"
+                badge_bg, badge_fg, badge_txt = "#f2e5e2", DEEP_MAROON, "Obtuse Angle (> 90°)"
             st.markdown(
                 f'<span class="status-badge" style="background:{badge_bg};color:{badge_fg};">'
                 f'{badge_txt}</span>',
                 unsafe_allow_html=True,
             )
             vectors.extend(
-                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+                [make_vector_trace("u", u, MAROON), make_vector_trace("v", v, GOLD)]
             )
             if np.linalg.norm(v) > EPS:
                 proj = (dot_val / float(v @ v)) * v
                 vectors.append(
-                    make_vector_trace("proj_v(u)", proj, PLUM, dash="dash", width=3)
+                    make_vector_trace("proj_v(u)", proj, ROSE_WINE, dash="dash", width=3)
                 )
                 arc_pts = sample_angle_arc(
                     u, v, 0.32 * min(np.linalg.norm(u), np.linalg.norm(v))
                 )
                 if arc_pts is not None:
-                    arcs.append((arc_pts, "Angle θ", AMBER, "solid"))
+                    arcs.append((arc_pts, "Angle θ", BRIGHT_GOLD, "solid"))
 
         elif operation == OP_CROSS:
             res = np.cross(u, v)
@@ -1014,13 +1022,13 @@ def render_vector_lab() -> None:
                 )
             vectors.extend(
                 [
-                    make_vector_trace("u", u, SAGE),
-                    make_vector_trace("v", v, CORAL),
-                    make_vector_trace("u × v", res, TEAL, width=4),
+                    make_vector_trace("u", u, MAROON),
+                    make_vector_trace("v", v, GOLD),
+                    make_vector_trace("u × v", res, BRONZE, width=4),
                 ]
             )
             polygons.append(
-                (np.array([np.zeros(3), u, u + v, v]), "Spanned Plane", AMBER)
+                (np.array([np.zeros(3), u, u + v, v]), "Spanned Plane", GOLD)
             )
 
         elif operation == OP_NORM:
@@ -1028,7 +1036,7 @@ def render_vector_lab() -> None:
             sq_terms = " + ".join(f"({fmt_scalar(x)})^2" for x in u)
             st.latex(r"\|\mathbf{u}\|=\sqrt{" + sq_terms + "}=" + fmt_scalar(mag))
             st.metric("Euclidean Length ‖u‖", fmt_scalar(mag))
-            vectors.append(make_vector_trace("u", u, SAGE, width=4))
+            vectors.append(make_vector_trace("u", u, MAROON, width=4))
             if mag > EPS:
                 unit_u = u / mag
                 st.latex(
@@ -1036,19 +1044,19 @@ def render_vector_lab() -> None:
                     + fmt_vec_latex(unit_u)
                 )
                 vectors.append(
-                    make_vector_trace("unit vector û", unit_u, CORAL, dash="dash", width=3)
+                    make_vector_trace("unit vector û", unit_u, GOLD, dash="dash", width=3)
                 )
                 if dim == 2:
                     t = np.linspace(0, 2 * math.pi, 180)
                     circle = np.column_stack([mag * np.cos(t), mag * np.sin(t)])
-                    arcs.append((circle, "Radius ‖u‖", SLATE, "dot"))
+                    arcs.append((circle, "Radius ‖u‖", WARM_SLATE, "dot"))
             else:
                 st.caption("Zero vector has no defined unit direction.")
 
         elif operation == OP_ANGLE:
             nu, nv = float(np.linalg.norm(u)), float(np.linalg.norm(v))
             vectors.extend(
-                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+                [make_vector_trace("u", u, MAROON), make_vector_trace("v", v, GOLD)]
             )
             if nu < EPS or nv < EPS:
                 warning_text = "Angle is undefined when either vector is the zero vector."
@@ -1073,11 +1081,11 @@ def render_vector_lab() -> None:
                 m2.metric("Angle (Radians)", f"{theta:.4f}")
                 arc_pts = sample_angle_arc(u, v, 0.36 * min(nu, nv))
                 if arc_pts is not None:
-                    arcs.append((arc_pts, "Angle θ", AMBER, "solid"))
+                    arcs.append((arc_pts, "Angle θ", BRIGHT_GOLD, "solid"))
 
         elif operation == OP_PROJ:
             vectors.extend(
-                [make_vector_trace("u", u, SAGE), make_vector_trace("v", v, CORAL)]
+                [make_vector_trace("u", u, MAROON), make_vector_trace("v", v, GOLD)]
             )
             vv = float(v @ v)
             if vv < EPS:
@@ -1103,8 +1111,8 @@ def render_vector_lab() -> None:
                 )
                 vectors.extend(
                     [
-                        make_vector_trace("proj_v(u)", proj, TEAL, width=4),
-                        make_vector_trace("orthogonal u⊥", ortho, PLUM, tail=proj, dash="dash", width=3),
+                        make_vector_trace("proj_v(u)", proj, DEEP_MAROON, width=4),
+                        make_vector_trace("orthogonal u⊥", ortho, BRONZE, tail=proj, dash="dash", width=3),
                     ]
                 )
 
@@ -1127,31 +1135,27 @@ def render_vector_lab() -> None:
 # VIEW 3: Matrix Transform Studio
 # =====================================================================
 def generate_sample_artwork(width: int = 440, height: int = 320) -> Image.Image:
-    """Create a crisp asymmetric pastel emblem so rotation/reflection are obvious."""
-    canvas = Image.new("RGBA", (width, height), (246, 242, 233, 255))
+    """Create a crisp asymmetric gold-and-maroon emblem so rotation/reflection are obvious."""
+    canvas = Image.new("RGBA", (width, height), (250, 244, 232, 255))
     draw = ImageDraw.Draw(canvas)
 
-    # Subtle coordinate grid
     for gx in range(0, width, 40):
-        draw.line([(gx, 0), (gx, height)], fill=(217, 226, 220, 255), width=1)
+        draw.line([(gx, 0), (gx, height)], fill=(228, 214, 186, 255), width=1)
     for gy in range(0, height, 40):
-        draw.line([(0, gy), (width, gy)], fill=(217, 226, 220, 255), width=1)
+        draw.line([(0, gy), (width, gy)], fill=(228, 214, 186, 255), width=1)
 
-    # Asymmetric house silhouette + chimney
-    draw.rectangle([258, 74, 286, 130], fill=(201, 107, 75, 255))
-    draw.polygon([(118, 150), (220, 66), (322, 150)], fill=(47, 111, 94, 255))
-    draw.rectangle([144, 150, 296, 254], fill=(224, 237, 230, 255), outline=(47, 111, 94, 255), width=4)
-    draw.rectangle([168, 186, 206, 254], fill=(201, 107, 75, 255))
-    draw.ellipse([236, 174, 274, 212], fill=(45, 140, 158, 255))
+    draw.rectangle([258, 74, 286, 130], fill=(196, 150, 44, 255))
+    draw.polygon([(118, 150), (220, 66), (322, 150)], fill=(123, 30, 50, 255))
+    draw.rectangle([144, 150, 296, 254], fill=(245, 235, 215, 255), outline=(123, 30, 50, 255), width=4)
+    draw.rectangle([168, 186, 206, 254], fill=(196, 150, 44, 255))
+    draw.ellipse([236, 174, 274, 212], fill=(159, 59, 84, 255))
 
-    # Corner marker & directional arrow pointing right
-    draw.ellipse([20, 20, 56, 56], fill=(201, 107, 75, 255))
-    draw.line([(330, 218), (400, 218)], fill=(45, 140, 158, 255), width=8)
-    draw.polygon([(392, 198), (420, 218), (392, 238)], fill=(45, 140, 158, 255))
+    draw.ellipse([20, 20, 56, 56], fill=(123, 30, 50, 255))
+    draw.line([(330, 218), (400, 218)], fill=(196, 150, 44, 255), width=8)
+    draw.polygon([(392, 198), (420, 218), (392, 238)], fill=(196, 150, 44, 255))
 
-    # Outer border & label
-    draw.rectangle([0, 0, width - 1, height - 1], outline=(47, 111, 94, 255), width=5)
-    draw.text((22, height - 28), "SAMPLE", fill=(47, 111, 94, 255))
+    draw.rectangle([0, 0, width - 1, height - 1], outline=(123, 30, 50, 255), width=5)
+    draw.text((22, height - 28), "SAMPLE", fill=(123, 30, 50, 255))
     return canvas
 
 
@@ -1304,13 +1308,12 @@ def render_transform_studio() -> None:
 
     w, h = src_img.size
 
-    # Parameter controls row
     p_left, p_right = st.columns([1.55, 1], gap="large")
     with p_left:
         M, params_dict, sym_latex = build_transform_matrix(transform_kind, w, h)
     with p_right:
         transparent_bg = st.checkbox("Transparent canvas (PNG)", value=False)
-        bg_hex = "#FFFFFF" if transparent_bg else st.color_picker("Canvas Fill", "#F6F2E9")
+        bg_hex = "#FFFFFF" if transparent_bg else st.color_picker("Canvas Fill", "#FAF4E8")
         export_fmt = st.radio("Download Format", ["PNG", "JPEG"], horizontal=True)
 
     det_val = float(np.linalg.det(M[:2, :2]))
@@ -1340,7 +1343,6 @@ def render_transform_studio() -> None:
         preview_img.save(out_buffer, format="PNG")
         mime_type, ext = "image/png", "png"
 
-    # Prominent Before / After Gallery
     g_before, g_after = st.columns(2, gap="large")
     with g_before:
         st.subheader("Original Image")
@@ -1357,7 +1359,6 @@ def render_transform_studio() -> None:
 
     st.divider()
 
-    # Matrix Inspector & Basis Frame Deformation Plot
     m_col, frame_col = st.columns([1.05, 1.2], gap="large")
     with m_col:
         st.subheader("Matrix Inspector")
@@ -1377,8 +1378,8 @@ def render_transform_studio() -> None:
             if det_val > 0
             else "Orientation Reversed (Reflection)"
         )
-        orient_bg = "#e5f3ec" if det_val > 0 else "#fdf0ea"
-        orient_fg = SAGE if det_val > 0 else CORAL
+        orient_bg = "#fcf5e3" if det_val > 0 else "#f9edf0"
+        orient_fg = "#8c6718" if det_val > 0 else MAROON
         st.metric("Determinant det(M₂ₓ₂) — Area Factor", fmt_scalar(det_val))
         st.markdown(
             f'<span class="status-badge" style="background:{orient_bg};color:{orient_fg};">'
@@ -1400,14 +1401,14 @@ def render_transform_studio() -> None:
         e2_t = (M @ np.array([0.0, scale_len, 1.0]))[:2]
 
         frame_vecs = [
-            make_vector_trace("e₁ (original)", [scale_len, 0.0], SLATE, dash="dot", width=2),
-            make_vector_trace("e₂ (original)", [0.0, scale_len], SLATE, dash="dot", width=2),
-            make_vector_trace("M·e₁ (transformed)", e1_t, SAGE, tail=origin_t, width=3),
-            make_vector_trace("M·e₂ (transformed)", e2_t, CORAL, tail=origin_t, width=3),
+            make_vector_trace("e₁ (original)", [scale_len, 0.0], WARM_SLATE, dash="dot", width=2),
+            make_vector_trace("e₂ (original)", [0.0, scale_len], WARM_SLATE, dash="dot", width=2),
+            make_vector_trace("M·e₁ (transformed)", e1_t, MAROON, tail=origin_t, width=3),
+            make_vector_trace("M·e₂ (transformed)", e2_t, GOLD, tail=origin_t, width=3),
         ]
         frame_polys = [
-            (orig_corners, "Original Frame", TEAL),
-            (new_corners, "Transformed Frame", CORAL),
+            (orig_corners, "Original Frame", GOLD),
+            (new_corners, "Transformed Frame", MAROON),
         ]
         st.plotly_chart(build_2d_figure(frame_vecs, frame_polys), theme=None)
 
