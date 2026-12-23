@@ -10,7 +10,6 @@ Team:
 """
 from __future__ import annotations
 
-import base64
 import io
 import math
 from pathlib import Path
@@ -24,7 +23,7 @@ st.set_page_config(
     page_title="LinAlg Studio | Linear Algebra App",
     page_icon="👑",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -39,10 +38,14 @@ BRONZE = "#9c6b21"
 WARM_SLATE = "#8a7e72"
 EPS = 1e-9
 
-VIEW_HOME = "Home & Team"
-VIEW_VECTORS = "Vector Lab"
-VIEW_TRANSFORMS = "Matrix Transform Studio"
-NAV_VIEWS = [VIEW_HOME, VIEW_VECTORS, VIEW_TRANSFORMS]
+MENU_TEAM = "1. Team Profile"
+MENU_VECTORS = "2. Vector Operations (2D & 3D)"
+MENU_TRANSFORMS = "3. Image Transformations"
+MENU_ITEMS = [
+    (MENU_TEAM, "👥"),
+    (MENU_VECTORS, "📊"),
+    (MENU_TRANSFORMS, "🖼️"),
+]
 
 TEAM_ROSTER = [
     {
@@ -109,7 +112,7 @@ TEAM_ROSTER = [
 
 
 # =====================================================================
-# Theme Styling (Royal Maroon, Antique Gold & Warm Champagne)
+# Theme Styling (Royal Maroon, Antique Gold & Pill Sidebar Menu)
 # =====================================================================
 def inject_studio_theme() -> None:
     st.markdown(
@@ -122,9 +125,6 @@ def inject_studio_theme() -> None:
 [data-testid="stHeader"] {
     background: transparent;
 }
-[data-testid="collapsedControl"] {
-    display: none;
-}
 .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMetricValue"],
@@ -136,27 +136,104 @@ def inject_studio_theme() -> None:
     padding-bottom: 2.5rem;
     max-width: 1200px;
 }
-.studio-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 2px solid #dfc589;
+
+/* Sidebar Shell */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #faf4e8 0%, #f5eceb 100%);
+    border-right: 1.5px solid #e2cc98;
 }
-.studio-brand {
-    font-size: 1.35rem;
+.sidebar-brand {
+    font-size: 1.3rem;
     font-weight: 800;
     color: #5c1323 !important;
-    letter-spacing: -0.25px;
+    letter-spacing: -0.2px;
+    margin-bottom: 2px;
 }
-.studio-subbrand {
-    font-size: 0.8rem;
-    color: #9b7320 !important;
+.sidebar-caption {
+    font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1.1px;
+    letter-spacing: 0.9px;
+    color: #9b7320 !important;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1.5px solid #e2cc98;
 }
+.sidebar-menu-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #82611b !important;
+    margin-bottom: 8px;
+}
+.sidebar-footer {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid #e2cc98;
+    font-size: 0.78rem;
+    color: #7a5c5e !important;
+    line-height: 1.5;
+}
+
+/* Pill Navigation Buttons in Sidebar */
+[data-testid="stSidebar"] .stButton {
+    margin-bottom: 0.35rem;
+}
+[data-testid="stSidebar"] .stButton > button {
+    border-radius: 18px !important;
+    padding: 0.72rem 1.35rem !important;
+    font-size: 0.96rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e5d6b7 !important;
+    box-shadow: 0 2px 8px rgba(82, 17, 32, 0.05) !important;
+    transition: all 0.18s ease !important;
+}
+[data-testid="stSidebar"] .stButton > button,
+[data-testid="stSidebar"] .stButton > button div,
+[data-testid="stSidebar"] .stButton > button p,
+[data-testid="stSidebar"] .stButton > button span {
+    color: #2d181c !important;
+}
+[data-testid="stSidebar"] .stButton > button:hover {
+    background: #fcf1d8 !important;
+    border: 1.5px solid #d4af55 !important;
+    box-shadow: 0 4px 12px rgba(196, 150, 44, 0.18) !important;
+    transform: translateX(2px);
+}
+[data-testid="stSidebar"] .stButton > button:hover,
+[data-testid="stSidebar"] .stButton > button:hover div,
+[data-testid="stSidebar"] .stButton > button:hover p,
+[data-testid="stSidebar"] .stButton > button:hover span {
+    color: #5c1323 !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"],
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, #6d1a2c 0%, #8f243b 100%) !important;
+    border: 1.5px solid #d4af55 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(109, 26, 44, 0.28) !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"],
+[data-testid="stSidebar"] .stButton > button[kind="primary"] div,
+[data-testid="stSidebar"] .stButton > button[kind="primary"] p,
+[data-testid="stSidebar"] .stButton > button[kind="primary"] span,
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"],
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] div,
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] p,
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] span {
+    color: #fffaf0 !important;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover,
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(135deg, #541120 0%, #731c2f 100%) !important;
+    border-color: #e6c66f !important;
+}
+
+/* Main Content Cards & Typography */
 .hero-panel {
     background: linear-gradient(135deg, #521120 0%, #7b1e32 58%, #470d1a 100%);
     border: 2px solid #cda03f;
@@ -179,7 +256,7 @@ def inject_studio_theme() -> None:
     margin-bottom: 14px;
 }
 .hero-panel .hero-heading {
-    font-size: 2.25rem;
+    font-size: 2.2rem;
     font-weight: 800;
     color: #fffaf0 !important;
     line-height: 1.18;
@@ -266,34 +343,21 @@ def inject_studio_theme() -> None:
 .team-card {
     background: rgba(255, 252, 246, 0.96);
     border: 2px solid #d9be82;
-    border-radius: 22px;
-    padding: 18px 18px 20px 18px;
+    border-radius: 20px;
+    padding: 16px 18px 18px 18px;
     box-shadow: 0 8px 22px rgba(82, 17, 32, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-top: 6px;
     margin-bottom: 12px;
-}
-.team-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 28px rgba(82, 17, 32, 0.16);
 }
 .portrait-mat {
     border-radius: 16px;
     padding: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 4px;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-}
-.portrait-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    object-position: center 22%;
-    border-radius: 11px;
-    border: 3px solid #fffaf0;
-    display: block;
 }
 .portrait-fallback {
     width: 100%;
-    height: 220px;
+    height: 240px;
     border-radius: 11px;
     border: 3px solid #fffaf0;
     display: flex;
@@ -345,30 +409,36 @@ def inject_studio_theme() -> None:
     margin-top: 28px;
     border-top: 1.5px solid #e0ca96;
 }
-.stButton > button {
+
+/* Main Area Buttons */
+section.main .stButton > button,
+[data-testid="stAppViewContainer"] .stMain .stButton > button {
     border-radius: 12px !important;
     font-weight: 650 !important;
-    padding: 0.45rem 1.05rem !important;
+    padding: 0.48rem 1.1rem !important;
     border: 1.5px solid #d7bc7b !important;
     background: #fffdf8 !important;
     color: #5c1323 !important;
     transition: all 0.18s ease !important;
 }
-.stButton > button:hover {
+section.main .stButton > button:hover,
+[data-testid="stAppViewContainer"] .stMain .stButton > button:hover {
     background: #faf0d7 !important;
     border-color: #b88b28 !important;
     color: #460c18 !important;
 }
-.stButton > button[kind="primary"],
-.stButton > button[data-testid="stBaseButton-primary"] {
+section.main .stButton > button[kind="primary"],
+section.main .stButton > button[data-testid="stBaseButton-primary"],
+[data-testid="stAppViewContainer"] .stMain .stButton > button[kind="primary"],
+[data-testid="stAppViewContainer"] .stMain .stButton > button[data-testid="stBaseButton-primary"] {
     background: linear-gradient(135deg, #6d1a2c 0%, #8c243a 100%) !important;
     border: 1.5px solid #d4af55 !important;
     color: #fffaf0 !important;
 }
-.stButton > button[kind="primary"]:hover,
-.stButton > button[data-testid="stBaseButton-primary"]:hover {
-    background: linear-gradient(135deg, #541120 0%, #731c2f 100%) !important;
-    border-color: #e6c66f !important;
+section.main .stButton > button[kind="primary"] p,
+section.main .stButton > button[data-testid="stBaseButton-primary"] p,
+[data-testid="stAppViewContainer"] .stMain .stButton > button[kind="primary"] p,
+[data-testid="stAppViewContainer"] .stMain .stButton > button[data-testid="stBaseButton-primary"] p {
     color: #fffaf0 !important;
 }
 .stDownloadButton > button {
@@ -392,62 +462,104 @@ def switch_view(target: str) -> None:
     st.session_state["active_view"] = target
 
 
-def render_top_nav() -> str:
-    st.markdown(
-        '<div class="studio-topbar">'
-        '<div class="studio-brand">👑 LinAlg Studio</div>'
-        '<div class="studio-subbrand">Linear Algebra Final Project</div>'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-    active = st.session_state["active_view"]
-    nav_cols = st.columns([1, 1, 1.15, 2.2])
-    icons = {VIEW_HOME: "🏛️", VIEW_VECTORS: "↗️", VIEW_TRANSFORMS: "🎨"}
-    for idx, view_name in enumerate(NAV_VIEWS):
-        is_current = active == view_name
-        with nav_cols[idx]:
+def render_sidebar_nav() -> str:
+    with st.sidebar:
+        st.markdown(
+            '<div class="sidebar-brand">👑 LinAlg Studio</div>'
+            '<div class="sidebar-caption">Linear Algebra Final Project</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div class="sidebar-menu-label">Menu</div>', unsafe_allow_html=True)
+        active = st.session_state["active_view"]
+        for idx, (view_name, icon) in enumerate(MENU_ITEMS):
+            is_current = active == view_name
             st.button(
-                f"{icons[view_name]} {view_name}",
-                key=f"nav_btn_{idx}",
+                f"{icon} {view_name}",
+                key=f"sidebar_nav_{idx}",
                 type="primary" if is_current else "secondary",
                 on_click=switch_view,
                 args=(view_name,),
             )
-    st.markdown('<div style="height:10px;"></div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="sidebar-footer">'
+            'Built with Python, Streamlit,<br/>NumPy, Plotly & Pillow.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
     return st.session_state["active_view"]
 
 
 # =====================================================================
 # Shared Utilities: Photos & LaTeX Formatting
 # =====================================================================
-def load_member_photo_b64(
-    candidates: list[str], target_size: tuple[int, int] = (400, 460)
-) -> str | None:
-    """Locate a member's photo file safely and return a cropped JPEG base64 URI payload."""
+def _hex_to_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _list_repo_files() -> list[Path]:
     if not ROOT_DIR.exists():
-        return None
-    directory_map = {p.name.lower(): p for p in ROOT_DIR.iterdir() if p.is_file()}
-    for name in candidates:
-        file_path = directory_map.get(name.lower())
-        if file_path is None:
-            continue
+        return []
+    return sorted(
+        p for p in ROOT_DIR.rglob("*")
+        if p.is_file() and not any(part in {".git", "__pycache__"} for part in p.parts)
+    )
+
+
+def _load_framed_photo(
+    member: dict, idx: int, all_files: list[Path], size: tuple[int, int] = (320, 360)
+):
+    ignored_ext = {
+        ".py", ".txt", ".md", ".html", ".htm", ".json", ".toml", ".yml", ".yaml", ".csv"
+    }
+    image_candidates = [p for p in all_files if p.suffix.lower() not in ignored_ext]
+
+    wanted_exact = {c.lower() for c in member["candidates"]}
+    matched = [p for p in image_candidates if p.name.lower() in wanted_exact]
+
+    if not matched:
+        name_parts = [w.lower() for w in member["full_name"].split() if len(w) >= 3]
+        keywords = [
+            f"member{idx}", f"member {idx}", f"member_{idx}", f"member-{idx}"
+        ] + name_parts
+        matched = [
+            p for p in image_candidates
+            if any(k in p.name.lower() for k in keywords)
+        ]
+
+    if not matched:
+        return None, "Belum ketemu file foto yang cocok"
+
+    errors = []
+    for path in matched:
         try:
-            with Image.open(file_path) as raw:
+            with Image.open(path) as raw:
                 rgba = ImageOps.exif_transpose(raw).convert("RGBA")
-                backdrop = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
-                backdrop.alpha_composite(rgba)
-                fitted = ImageOps.fit(
-                    backdrop.convert("RGB"),
-                    target_size,
+                bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+                bg.alpha_composite(rgba)
+                photo = ImageOps.fit(
+                    bg.convert("RGB"),
+                    size,
                     method=Image.Resampling.LANCZOS,
                     centering=(0.5, 0.22),
                 )
-            stream = io.BytesIO()
-            fitted.save(stream, format="JPEG", quality=90)
-            return base64.b64encode(stream.getvalue()).decode("ascii")
-        except Exception:
-            continue
-    return None
+
+            pad = 12
+            inner_pad = 4
+            fw = size[0] + 2 * (pad + inner_pad)
+            fh = size[1] + 2 * (pad + inner_pad)
+            canvas = Image.new("RGB", (fw, fh), _hex_to_rgb(member["frame_color"]))
+            draw = ImageDraw.Draw(canvas)
+            draw.rectangle(
+                [pad, pad, fw - pad - 1, fh - pad - 1],
+                fill=(255, 250, 240),
+            )
+            canvas.paste(photo, (pad + inner_pad, pad + inner_pad))
+            return canvas, f"OK -> {path.relative_to(ROOT_DIR).as_posix()}"
+        except Exception as err:
+            errors.append(f"{path.name}: {type(err).__name__} ({err})")
+
+    return None, " | ".join(errors)
 
 
 def fmt_scalar(value: float) -> str:
@@ -708,9 +820,9 @@ def build_3d_figure(vectors, polygons=(), arcs=()) -> go.Figure:
 
 
 # =====================================================================
-# VIEW 1: Home & Team Overview
+# MENU 1: Team Profile
 # =====================================================================
-def render_home_view() -> None:
+def render_team_profile() -> None:
     hero_col, snap_col = st.columns([1.32, 1], gap="large")
     with hero_col:
         st.markdown(
@@ -727,20 +839,20 @@ def render_home_view() -> None:
             unsafe_allow_html=True,
         )
         st.markdown('<div style="height:10px;"></div>', unsafe_allow_html=True)
-        btn_a, btn_b, _ = st.columns([1, 1.15, 0.85])
+        btn_a, btn_b, _ = st.columns([1.15, 1.15, 0.7])
         with btn_a:
             st.button(
-                "↗️ Open Vector Lab",
+                "📊 Open Vector Operations",
                 type="primary",
                 on_click=switch_view,
-                args=(VIEW_VECTORS,),
+                args=(MENU_VECTORS,),
                 key="hero_vec_btn",
             )
         with btn_b:
             st.button(
-                "🎨 Open Matrix Studio",
+                "🖼️ Open Transformations",
                 on_click=switch_view,
-                args=(VIEW_TRANSFORMS,),
+                args=(MENU_TRANSFORMS,),
                 key="hero_mat_btn",
             )
 
@@ -749,11 +861,11 @@ def render_home_view() -> None:
             '<div class="snapshot-card">'
             '<div class="snapshot-heading">Inside This Workspace</div>'
             '<div class="snapshot-item">'
-            '<div class="snapshot-title">↗️ Vector Lab (2D & 3D)</div>'
+            '<div class="snapshot-title">📊 Vector Operations (2D & 3D)</div>'
             '<p class="snapshot-desc">Addition, subtraction, scalar scaling, dot & cross product, magnitude, angle, and orthogonal projection with basis toggles.</p>'
             '</div>'
             '<div class="snapshot-item alt">'
-            '<div class="snapshot-title">🎨 Matrix Transform Studio</div>'
+            '<div class="snapshot-title">🖼️ Image Transformations</div>'
             '<p class="snapshot-desc">Rotation, scaling, reflection, shearing, and translation with symbolic & numeric matrices, inverse M⁻¹, and PNG/JPEG export.</p>'
             '</div>'
             '<div class="stat-strip">'
@@ -766,36 +878,43 @@ def render_home_view() -> None:
         )
 
     st.markdown('<div class="section-bar">Meet the Project Team</div>', unsafe_allow_html=True)
+    all_files = _list_repo_files()
     cols = st.columns(3, gap="medium")
-    for col, member in zip(cols, TEAM_ROSTER):
-        photo_b64 = load_member_photo_b64(member["candidates"])
-        if photo_b64:
-            portrait_html = (
-                f'<div class="portrait-mat" style="background:{member["frame_color"]};">'
-                f'<img src="data:image/jpeg;base64,{photo_b64}" alt="{member["full_name"]}" class="portrait-img"/>'
-                f'</div>'
-            )
-        else:
-            portrait_html = (
-                f'<div class="portrait-mat" style="background:{member["frame_color"]};">'
-                f'<div class="portrait-fallback" style="background:{member["tint_bg"]};color:{member["ink"]};">'
-                f'{member["monogram"]}'
-                f'</div></div>'
-            )
-        card_html = (
-            f'<div class="team-card" style="border-color:{member["frame_color"]};">'
-            f'{portrait_html}'
-            f'<div class="member-tag" style="background:{member["tint_bg"]};color:{member["ink"]};border:1px solid {member["frame_color"]};">{member["tag"]}</div>'
-            f'<div class="member-fullname">{member["full_name"]}</div>'
-            f'<div class="member-sid">SID: {member["sid"]}</div>'
-            f'</div>'
-        )
+    debug_lines = []
+
+    for idx, (col, member) in enumerate(zip(cols, TEAM_ROSTER), start=1):
+        framed_img, status = _load_framed_photo(member, idx, all_files)
+        debug_lines.append(f"- **{member['full_name']}**: `{status}`")
         with col:
-            st.markdown(card_html, unsafe_allow_html=True)
+            if framed_img is not None:
+                st.image(framed_img)
+            else:
+                st.markdown(
+                    f'<div class="portrait-mat" style="background:{member["frame_color"]};">'
+                    f'<div class="portrait-fallback" style="background:{member["tint_bg"]};color:{member["ink"]};">'
+                    f'{member["monogram"]}'
+                    f'</div></div>',
+                    unsafe_allow_html=True,
+                )
+            st.markdown(
+                f'<div class="team-card" style="border-color:{member["frame_color"]};">'
+                f'<div class="member-tag" style="background:{member["tint_bg"]};color:{member["ink"]};border:1px solid {member["frame_color"]};">{member["tag"]}</div>'
+                f'<div class="member-fullname">{member["full_name"]}</div>'
+                f'<div class="member-sid">SID: {member["sid"]}</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+    with st.expander("🔍 Cek File Foto (hapus blok ini kalau udah beres)"):
+        st.markdown("**Status tiap anggota:**")
+        st.markdown("\n".join(debug_lines))
+        file_list = [p.relative_to(ROOT_DIR).as_posix() for p in all_files]
+        st.markdown("**Daftar file di repo GitHub:**")
+        st.code("\n".join(file_list) if file_list else "(kosong)")
 
 
 # =====================================================================
-# VIEW 2: Vector Lab (2D & 3D Operations)
+# MENU 2: Vector Operations (2D & 3D)
 # =====================================================================
 OP_ADD = "Addition (u + v)"
 OP_SUB = "Subtraction (u − v)"
@@ -826,8 +945,8 @@ def input_vector_row(label: str, dim: int, defaults: list[float]) -> np.ndarray:
     return np.array(values, dtype=float)
 
 
-def render_vector_lab() -> None:
-    st.markdown("### ↗️ Vector Lab")
+def render_vector_operations() -> None:
+    st.markdown("### 📊 Vector Operations (2D & 3D)")
     st.caption(
         "Configure coordinates, toggle standard basis vectors, and inspect exact LaTeX derivations alongside the live plot."
     )
@@ -1132,7 +1251,7 @@ def render_vector_lab() -> None:
 
 
 # =====================================================================
-# VIEW 3: Matrix Transform Studio
+# MENU 3: Image Transformations
 # =====================================================================
 def generate_sample_artwork(width: int = 440, height: int = 320) -> Image.Image:
     """Create a crisp asymmetric gold-and-maroon emblem so rotation/reflection are obvious."""
@@ -1275,8 +1394,8 @@ def warp_image(img: Image.Image, M: np.ndarray, max_dim: int = 3000) -> Image.Im
     )
 
 
-def render_transform_studio() -> None:
-    st.markdown("### 🎨 Matrix Transform Studio")
+def render_image_transformations() -> None:
+    st.markdown("### 🖼️ Image Transformations")
     st.caption(
         "Apply 2D homogeneous transformations relative to the image center (+y axis pointing upward)."
     )
@@ -1419,15 +1538,15 @@ def render_transform_studio() -> None:
 def main() -> None:
     inject_studio_theme()
     if "active_view" not in st.session_state:
-        st.session_state["active_view"] = VIEW_HOME
+        st.session_state["active_view"] = MENU_TEAM
 
-    current = render_top_nav()
-    if current == VIEW_HOME:
-        render_home_view()
-    elif current == VIEW_VECTORS:
-        render_vector_lab()
+    current = render_sidebar_nav()
+    if current == MENU_TEAM:
+        render_team_profile()
+    elif current == MENU_VECTORS:
+        render_vector_operations()
     else:
-        render_transform_studio()
+        render_image_transformations()
 
     st.markdown(
         '<div class="footer-note">'
