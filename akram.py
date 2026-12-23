@@ -905,13 +905,6 @@ def render_team_profile() -> None:
                 unsafe_allow_html=True,
             )
 
-    with st.expander("🔍 Cek File Foto (hapus blok ini kalau udah beres)"):
-        st.markdown("**Status tiap anggota:**")
-        st.markdown("\n".join(debug_lines))
-        file_list = [p.relative_to(ROOT_DIR).as_posix() for p in all_files]
-        st.markdown("**Daftar file di repo GitHub:**")
-        st.code("\n".join(file_list) if file_list else "(kosong)")
-
 
 # =====================================================================
 # MENU 2: Vector Operations (2D & 3D)
